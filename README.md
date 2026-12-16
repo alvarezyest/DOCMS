@@ -26,3 +26,6 @@ node server.js
 API yang terbuka tanpa login hanya: membaca isi situs (`GET /api/bootstrap`) dan mencatat kunjungan (`POST /api/track`). Pesan dari halaman Contact langsung diteruskan ke WhatsApp dan tidak disimpan di server.
 
 > Saat dipasang online, jalankan di balik HTTPS (misalnya Nginx/Caddy). Cookie sesi otomatis diberi flag `Secure` bila proxy mengirim `X-Forwarded-Proto: https`.
+
+## Deploy
+Panduan pemasangan di hosting cPanel: lihat [DEPLOY.md](DEPLOY.md).
