@@ -1,0 +1,28 @@
+# DOCMS — minimalist CMS
+
+DOCMS adalah CMS mandiri tanpa dependensi eksternal (`zero external dependencies`) menggunakan modul bawaan Node.js (`node:http`, `node:sqlite`, `node:fs`, `node:path`, `node:crypto`).
+
+## Prasyarat
+- Node.js v22.5.0 atau lebih baru (untuk dukungan modul bawaan `node:sqlite`).
+
+## Cara Menjalankan
+```bash
+node server.js
+```
+
+- **Halaman Publik:** `http://localhost:3000`
+- **Dashboard Admin:** `http://localhost:3000/admin` (wajib login)
+
+## Login Admin
+- **Pertama kali:** buka `http://localhost:3000/login` dari komputer yang menjalankan server, lalu buat password (minimal 8 karakter). Demi keamanan, password pertama tidak bisa dibuat dari komputer lain.
+- **Lupa / ganti password:** jalankan di folder CMS:
+  ```bash
+  node reset-password.js
+  ```
+  Semua sesi login yang lama otomatis berakhir.
+- Sesi berlaku 7 hari. Setelah 5 kali salah password, login dari alamat IP yang sama dikunci 15 menit.
+- Tombol **Mode Edit Halaman** di website hanya muncul untuk admin yang sudah login.
+
+API yang terbuka tanpa login hanya: membaca isi situs (`GET /api/bootstrap`) dan mencatat kunjungan (`POST /api/track`). Pesan dari halaman Contact langsung diteruskan ke WhatsApp dan tidak disimpan di server.
+
+> Saat dipasang online, jalankan di balik HTTPS (misalnya Nginx/Caddy). Cookie sesi otomatis diberi flag `Secure` bila proxy mengirim `X-Forwarded-Proto: https`.

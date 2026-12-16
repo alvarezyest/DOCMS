@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="seo-title">Doni Ramdhani — Portfolio</title>
+  <meta name="description" id="seo-desc" content="">
+  <meta name="keywords" id="seo-keys" content="">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --bg-canvas: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-soft: #e2e8f0;
+      --accent: #18181b;
+      --accent-soft: #f1f5f9;
+      --shadow-float: 0 18px 40px -12px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: #fbfdfc; /* white base */
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 84px;
+      gap: 16px;
+    }
+
+    /* Animated pastel backdrop: soft yellow, green and sea-blue light drifting over white.
+       Only transform is animated, so it stays cheap for the GPU. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -25%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(40% 40% at 20% 25%, rgba(253, 236, 160, 0.75), transparent 70%),  /* kuning */
+        radial-gradient(38% 38% at 80% 22%, rgba(160, 226, 232, 0.70), transparent 70%),  /* biru laut */
+        radial-gradient(42% 42% at 72% 78%, rgba(184, 238, 204, 0.70), transparent 70%),  /* hijau */
+        radial-gradient(36% 36% at 22% 80%, rgba(176, 216, 246, 0.55), transparent 70%),  /* biru muda */
+        radial-gradient(30% 30% at 50% 50%, rgba(255, 255, 255, 0.90), transparent 70%);  /* putih */
+      filter: blur(40px);
+      animation: pastel-drift 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes pastel-drift {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+      50%  { transform: translate(4%, -3%) rotate(10deg) scale(1.06); }
+      100% { transform: translate(-3%, 3%) rotate(-8deg) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before { animation: none; }
+    }
+
+    /* Floating Custom Navigation Panel */
+    .floating-nav {
+      width: 600px;
+      max-width: 100%;
+      height: 54px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 16px;
+      box-shadow: var(--shadow-float);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* Code-style logo text: identifiers + operators, like syntax highlighting */
+    .logo-code {
+      font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .logo-code .tok-id { color: inherit; } /* follows the nav text colour set in admin */
+    .logo-code .tok-op { color: #94a3b8; font-weight: 400; margin: 0 1px; }
+
+    .logo-code .tok-caret {
+      width: 0.55em;
+      height: 2px;
+      margin-left: 3px;
+      align-self: flex-end;
+      margin-bottom: 0.3em;
+      background: currentColor;
+      animation: logo-blink 1.1s steps(1) infinite;
+    }
+
+    @keyframes logo-blink { 50% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .logo-code .tok-caret { animation: none; }
+    }
+
+    .nav-brand img {
+      height: 28px;
+      width: auto;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links button {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.72;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links button:hover,
+    .nav-links button.active {
+      opacity: 1;
+      background: rgba(15, 23, 42, 0.06);
+      font-weight: 600;
+    }
+
+    /* Language switch (ID | EN) at the end of the nav */
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .nav-links .lang-switch button {
+      font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 5px 7px;
+      border-radius: 7px;
+      opacity: 0.5;
+    }
+
+    .nav-links .lang-switch button:hover { opacity: 0.85; background: transparent; }
+
+    .nav-links .lang-switch button[aria-pressed="true"] {
+      opacity: 1;
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    /* Mini Card Page Container (Default 600x400px) */
+    .mini-card-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .mini-card {
+      width: 600px;
+      height: 550px;
+      max-width: 100%;
+      background: var(--card-bg);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      border-radius: 20px;
+      box-shadow: var(--shadow-float);
+      padding: 28px 30px;
+      overflow-y: auto;
+      transition: width 0.2s ease, height 0.2s ease, outline 0.2s ease;
+      position: relative;
+    }
+
+    /* still scrollable, just no visible scrollbar */
+    .mini-card { scrollbar-width: none; }
+    .mini-card::-webkit-scrollbar { display: none; }
+
+    .mini-card.edit-active {
+      outline: 2px dashed #64748b;
+      outline-offset: 4px;
+    }
+
+    /* WYSIWYG Block Item */
+    .wysiwyg-block {
+      position: relative;
+      margin-bottom: 18px;
+      border-radius: 12px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .wysiwyg-block:last-child { margin-bottom: 0; }
+
+    .edit-active .wysiwyg-block {
+      padding: 10px 12px 10px 32px;
+      border: 1px solid #e2e8f0;
+      background: #fafafa;
+    }
+
+    .edit-active .wysiwyg-block.drag-over {
+      border-top: 3px solid #0f172a;
+    }
+
+    .block-controls {
+      display: none;
+    }
+
+    .edit-active .block-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 5;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: #64748b;
+      font-size: 13px;
+      padding: 2px 4px;
+      user-select: none;
+    }
+
+    .block-del-btn {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      display: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+
+    .edit-active .block-del-btn { display: inline-block; }
+
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 4px;
+    }
+
+    .edit-active [contenteditable="true"]:focus {
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Content Components */
+    .hero-box {
+      display: flex;
+      align-items: stretch; /* photo height = text column height */
+      gap: 20px;
+    }
+
+    .hero-avatar {
+      width: 96px; /* ~3:4 against the text column height */
+      height: auto;
+      align-self: stretch;
+      border-radius: 14px;
+      object-fit: cover;
+      object-position: center top;
+      border: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .hero-box > div {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-greeting {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .hero-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 2px 0 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #334155;
+      margin: 0 0 8px;
+    }
+
+    .hero-summary {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .highlight-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .highlight-item:hover {
+      border-color: var(--accent);
+    }
+
+    .highlight-icon {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .highlight-item:hover .highlight-icon {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .highlight-item,
+      .highlight-icon { transition: none; }
+      .highlight-item:hover .highlight-icon { transform: none; }
+    }
+
+    .highlight-item small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .highlight-item strong {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      display: block;
+    }
+
+    .sec-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .sec-body {
+      font-size: 0.88rem;
+      line-height: 1.68;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .tag-pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      color: #334155;
+      font-weight: 500;
+    }
+
+    /* ---- White bash terminal ---- */
+    .term {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-main);
+    }
+
+    .term-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      background: #fafafa;
+    }
+
+    .term-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: background 0.2s ease;
+    }
+
+    /* dots only get their colour when the terminal is in use */
+    .term:hover .term-dot:nth-child(1), .term:focus-within .term-dot:nth-child(1) { background: #fca5a5; }
+    .term:hover .term-dot:nth-child(2), .term:focus-within .term-dot:nth-child(2) { background: #fcd34d; }
+    .term:hover .term-dot:nth-child(3), .term:focus-within .term-dot:nth-child(3) { background: #86efac; }
+
+    .term-title {
+      flex: 1;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-right: 30px; /* balance the dots so the title is truly centred */
+    }
+
+    .term-body {
+      height: 150px;
+      overflow-y: auto;
+      padding: 10px 14px;
+      line-height: 1.65;
+      cursor: text;
+      scrollbar-width: none;
+    }
+
+    .term-body::-webkit-scrollbar { display: none; }
+
+    .term-line { white-space: pre-wrap; word-break: break-word; min-height: 1.65em; }
+    .term-prompt { color: var(--accent); font-weight: 600; }
+    .term-at { color: #94a3b8; font-weight: 400; }
+    .term-out { color: #475569; }
+    .term-dim { color: #94a3b8; }
+    .term-err { color: #b91c1c; }
+
+    .term-caret {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: -0.2em;
+      animation: term-blink 1s steps(1) infinite;
+    }
+
+    @keyframes term-blink { 50% { opacity: 0; } }
+
+    .term-input-row { display: flex; gap: 0.6em; }
+
+    .term-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      padding: 0;
+      background: transparent;
+      font: inherit;
+      color: var(--text-main);
+      caret-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .term-caret { animation: none; }
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .work-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: border-color 0.2s ease;
+    }
+
+    .work-item i {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      transition: color 0.2s ease;
+    }
+
+    .work-item:hover { border-color: var(--accent); }
+    .work-item:hover i { color: var(--accent); }
+
+    .skill-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .skill-bar-row {
+      display: grid;
+      grid-template-columns: 190px 1fr 38px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .skill-bar-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .skill-bar-track {
+      height: 8px;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .skill-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .skill-bar-value {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .project-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px;
+      background: #ffffff;
+    }
+
+    .project-cat {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .project-card h4 {
+      margin: 3px 0 6px;
+      font-size: 0.92rem;
+    }
+
+    .project-card p {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .project-stack {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #0f172a;
+      background: #f1f5f9;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* ---- Blog: category tabs on the side + list / single post ---- */
+    .blog-layout {
+      display: grid;
+      grid-template-columns: 132px 1fr;
+      gap: 20px;
+      margin-top: 4px;
+    }
+
+    .blog-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+
+    .blog-tab {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .blog-tab:hover { color: var(--text-main); background: #f8fafc; }
+
+    .blog-tab[aria-selected="true"] {
+      background: var(--accent-soft);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .blog-tab-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .blog-tab-label i {
+      width: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      transition: color 0.15s ease;
+    }
+
+    .blog-tab:hover .blog-tab-label i,
+    .blog-tab[aria-selected="true"] .blog-tab-label i { color: var(--accent); }
+
+    .blog-tab-count {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .blog-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .blog-item:first-child { padding-top: 2px; }
+    .blog-item:last-child { border-bottom: none; }
+
+    .blog-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .blog-meta b { font-weight: 600; color: #334155; }
+
+    .blog-item h4 {
+      margin: 3px 0 5px;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .blog-item h4 a,
+    .post-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .blog-item h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .blog-item p {
+      margin: 0;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .post-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-bottom: 14px;
+    }
+
+    .post-back:hover { color: var(--text-main); }
+
+    .post-title {
+      font-size: 1.3rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin: 4px 0 14px;
+    }
+
+    .post-content p {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: #334155;
+      margin: 0 0 12px;
+    }
+
+    .contact-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .contact-row span { color: var(--text-muted); }
+    .contact-row a { color: inherit; text-decoration: none; }
+    .contact-row a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .msg-open-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .msg-open-btn:hover { opacity: 0.88; }
+    .msg-open-btn i { font-size: 0.8rem; }
+
+    /* ---- Message popup ---- */
+    .msg-dialog {
+      width: min(460px, calc(100vw - 32px));
+      padding: 0;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.25);
+    }
+
+    .msg-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(3px);
+    }
+
+    .msg-dialog[open] { animation: msg-in 0.18s ease-out; }
+
+    @keyframes msg-in {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .msg-dialog form, .msg-done { padding: 22px 24px 20px; }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .msg-head h2, .msg-done h2 { margin: 0; font-size: 1.1rem; }
+    .msg-head p, .msg-done p { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+
+    .msg-close {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .msg-close:hover { background: var(--accent-soft); color: var(--text-main); }
+
+    .msg-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .msg-field { display: flex; flex-direction: column; gap: 5px; }
+    .msg-full { grid-column: 1 / -1; }
+
+    .msg-field span {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .msg-field input,
+    .msg-field select,
+    .msg-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      background: #fff;
+      font: inherit;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      transition: border-color 0.15s ease;
+    }
+
+    .msg-field textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+
+    .msg-field input:focus,
+    .msg-field select:focus,
+    .msg-field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .msg-field [aria-invalid="true"] { border-color: #dc2626; }
+
+
+    .msg-error {
+      min-height: 1em;
+      margin: 10px 0 0;
+      font-size: 0.76rem;
+      color: #b91c1c;
+    }
+
+    .msg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .msg-btn-ghost,
+    .msg-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg-btn-ghost { border: 1px solid var(--border-soft); background: #fff; color: #334155; }
+    .msg-btn-ghost:hover { background: #f8fafc; }
+    .msg-btn-primary { border: 0; background: var(--accent); color: #fff; }
+    .msg-btn-primary:hover { opacity: 0.88; }
+    .msg-btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .msg-done { text-align: center; padding-top: 30px; }
+    .msg-done > i { font-size: 2rem; color: #16a34a; margin-bottom: 10px; }
+    .msg-done .msg-btn-primary { margin-top: 18px; }
+
+    @media (max-width: 480px) {
+      .msg-fields { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .msg-dialog[open] { animation: none; }
+    }
+
+    /* Minimalist Footer */
+    .minimal-footer {
+      width: 600px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 6px 14px;
+    }
+
+    .minimal-footer a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .minimal-footer a:hover { color: var(--text-main); }
+
+    /* Floating WYSIWYG Editor Toolbar (Bottom Dock) */
+    .wysiwyg-dock[hidden] { display: none !important; }
+
+    .wysiwyg-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 100;
+      flex-wrap: wrap;
+      max-width: 96vw;
+    }
+
+    .dock-btn {
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .dock-btn:hover { background: #f8fafc; }
+
+    .dock-btn.primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .dock-input-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: #475569;
+    }
+
+    .dock-input-group input {
+      width: 62px;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.78rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .highlights-grid, .project-grid { grid-template-columns: 1fr; }
+      .hero-box { flex-direction: column; align-items: center; text-align: center; }
+      .hero-avatar { width: 140px; height: 186px; align-self: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Floating Navigation Panel -->
+  <nav class="floating-nav" id="floating-nav">
+    <a href="?page=home" class="nav-brand" id="nav-brand">
+      <img id="nav-logo-img" class="hidden" alt="Logo">
+      <span id="nav-logo-text"></span>
+    </a>
+    <div class="nav-links" id="nav-links"></div>
+  </nav>
+
+  <!-- Mini Card Page Container (Default 600x400px) -->
+  <main class="mini-card-stage">
+    <section class="mini-card" id="mini-card" aria-live="polite"></section>
+  </main>
+
+  <!-- Message popup (Contact page) -->
+  <dialog class="msg-dialog" id="msg-dialog" aria-labelledby="msg-title">
+    <form id="msg-form" novalidate>
+      <div class="msg-head">
+        <div>
+          <h2 id="msg-title" data-i18n="msgTitle">Kirim Pesan</h2>
+          <p data-i18n="msgLead">Pesan akan diteruskan ke WhatsApp saya.</p>
+        </div>
+        <button type="button" class="msg-close" data-close-message aria-label="Tutup" data-i18n-aria="msgClose">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="msg-fields">
+        <label class="msg-field">
+          <span data-i18n="msgName">Nama</span>
+          <input type="text" name="name" required maxlength="80" autocomplete="name">
+        </label>
+        <label class="msg-field">
+          <span data-i18n="msgEmail">Email</span>
+          <input type="email" name="email" required maxlength="120" autocomplete="email">
+        </label>
+        <label class="msg-field msg-full">
+          <span data-i18n="msgPurpose">Kepentingan</span>
+          <select name="purpose" required>
+            <!-- options are filled per language by applyStaticI18n() -->
+          </select>
+        </label>
+        <label class="msg-field msg-full">
+          <span data-i18n="msgBody">Isi Pesan</span>
+          <textarea name="body" rows="5" required maxlength="2000"></textarea>
+        </label>
+      </div>
+
+      <p class="msg-error" id="msg-error" role="alert"></p>
+
+      <div class="msg-actions">
+        <button type="button" class="msg-btn-ghost" data-close-message data-i18n="msgCancel">Batal</button>
+        <button type="submit" class="msg-btn-primary" id="msg-submit">
+          <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <span data-i18n="msgSend">Kirim via WhatsApp</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="msg-done" id="msg-done" hidden>
+      <i class="fa-brands fa-whatsapp" aria-hidden="true" style="color:#25d366"></i>
+      <h2 data-i18n="msgDoneTitle">Lanjutkan di WhatsApp</h2>
+      <p data-i18n="msgDoneText">Pesan sudah disiapkan di WhatsApp. Tinggal tekan kirim di sana.</p>
+      <p><a id="msg-wa-link" href="#" target="_blank" rel="noopener" data-i18n="msgDoneLink">WhatsApp tidak terbuka? Klik di sini.</a></p>
+      <button type="button" class="msg-btn-primary" data-close-message data-i18n="msgClose">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- Minimalist Footer -->
+  <footer class="minimal-footer">
+    <span id="footer-copy">© 2026 Doni Ramdhani</span>
+    <div>
+      <a href="/admin">Dashboard CMS</a>
+    </div>
+  </footer>
+
+  <!-- Floating WYSIWYG Controls -->
+  <div class="wysiwyg-dock" id="wysiwyg-dock" hidden>
+    <button class="dock-btn" id="toggle-edit-btn">✎ Mode Edit Halaman</button>
+
+    <div id="edit-tools" class="hidden" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="dock-input-group">
+        <label for="card-w">W:</label>
+        <input type="number" id="card-w" min="320" max="1400" value="600">
+        <label for="card-h">H:</label>
+        <input type="number" id="card-h" min="240" max="2000" value="400">
+      </div>
+      <button class="dock-btn" onclick="addBlock('text_section')">+ Teks</button>
+      <button class="dock-btn" onclick="addBlock('project_item')">+ Proyek</button>
+      <button class="dock-btn primary" id="save-layout-btn">Simpan Layout</button>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      pages: {},
+      posts: [],
+      menus: [],
+      profile: {},
+      nav: {},
+      seo: {},
+      currentSlug: 'home',
+      editMode: false,
+      dragSrcIndex: null,
+      blogCategory: 'all',
+      blogPost: null
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('page')) state.currentSlug = params.get('page');
+    if (params.get('cat')) state.blogCategory = params.get('cat');
+    if (params.get('post')) {
+      state.currentSlug = 'blog';
+      state.blogPost = params.get('post');
+    }
+    if (params.get('edit') === '1') state.editMode = true;
+
+    // ---------------- Language (ID / EN) ----------------
+    // Content: Indonesian lives in the normal fields; other languages are overlays in
+    // `data.i18n.<lang>` that only hold what differs (array items merge by index).
+    // Interface text: the UI dictionary below.
+    const LANGS = [
+      { code: 'id', label: 'ID', name: 'Bahasa Indonesia', locale: 'id-ID' },
+      { code: 'en', label: 'EN', name: 'English', locale: 'en-GB' }
+    ];
+    const DEFAULT_LANG = 'id';
+
+    const UI = {
+      id: {
+        all: 'Semua',
+        noPosts: 'Belum ada artikel yang dipublikasikan.',
+        backToPosts: 'Kembali ke artikel',
+        postCategories: 'Kategori artikel',
+        location: 'Lokasi',
+        sendMessage: 'Kirim Pesan',
+        msgTitle: 'Kirim Pesan',
+        msgLead: 'Pesan akan diteruskan ke WhatsApp saya.',
+        msgName: 'Nama',
+        msgEmail: 'Email',
+        msgPurpose: 'Kepentingan',
+        msgPurposePick: 'Pilih kepentingan…',
+        msgPurposes: ['Kolaborasi Proyek', 'Konsultasi Arsitektur', 'Tawaran Pekerjaan', 'Lainnya'],
+        msgBody: 'Isi Pesan',
+        msgCancel: 'Batal',
+        msgSend: 'Kirim via WhatsApp',
+        msgClose: 'Tutup',
+        msgDoneTitle: 'Lanjutkan di WhatsApp',
+        msgDoneText: 'Pesan sudah disiapkan di WhatsApp. Tinggal tekan kirim di sana.',
+        msgDoneLink: 'WhatsApp tidak terbuka? Klik di sini.',
+        msgErrEmail: 'Format email belum benar.',
+        msgErrRequired: 'Lengkapi semua kolom terlebih dahulu.',
+        msgErrNoWa: 'Nomor WhatsApp belum diatur.',
+        waGreeting: 'Halo, saya {name} ({email}).',
+        waPurpose: 'Kepentingan: {purpose}',
+        termHint: "ketik 'help' untuk mencoba",
+        termHelp: 'perintah: whoami  skills  projects  contact  ls  cd <halaman>  date  echo  clear',
+        termTip: 'tip: ↑ untuk riwayat, Tab untuk melengkapi',
+        termNoData: '{cmd}: belum ada data',
+        termInput: 'Perintah terminal',
+        langLabel: 'Bahasa',
+        categories: {}
+      },
+      en: {
+        all: 'All',
+        noPosts: 'No articles published yet.',
+        backToPosts: 'Back to articles',
+        postCategories: 'Article categories',
+        location: 'Location',
+        sendMessage: 'Send Message',
+        msgTitle: 'Send a Message',
+        msgLead: 'Your message will be forwarded to my WhatsApp.',
+        msgName: 'Name',
+        msgEmail: 'Email',
+        msgPurpose: 'Purpose',
+        msgPurposePick: 'Choose a purpose…',
+        msgPurposes: ['Project Collaboration', 'Architecture Consulting', 'Job Offer', 'Other'],
+        msgBody: 'Message',
+        msgCancel: 'Cancel',
+        msgSend: 'Send via WhatsApp',
+        msgClose: 'Close',
+        msgDoneTitle: 'Continue in WhatsApp',
+        msgDoneText: 'Your message is ready in WhatsApp. Just press send there.',
+        msgDoneLink: "WhatsApp didn't open? Click here.",
+        msgErrEmail: 'Please enter a valid email address.',
+        msgErrRequired: 'Please fill in all fields.',
+        msgErrNoWa: 'WhatsApp number is not set.',
+        waGreeting: "Hi, I'm {name} ({email}).",
+        waPurpose: 'Purpose: {purpose}',
+        termHint: "type 'help' to try it",
+        termHelp: 'commands: whoami  skills  projects  contact  ls  cd <page>  date  echo  clear',
+        termTip: 'tip: ↑ for history, Tab to complete',
+        termNoData: '{cmd}: no data yet',
+        termInput: 'Terminal command',
+        langLabel: 'Language',
+        // Blog categories are stored in Indonesian; translate the ones that differ
+        categories: { 'Desain UI': 'UI Design', Umum: 'General' }
+      }
+    };
+
+    function pickLang(code) {
+      return LANGS.some((l) => l.code === code) ? code : null;
+    }
+
+    state.lang = pickLang(params.get('lang')) || pickLang(localStorage.getItem('lang')) || DEFAULT_LANG;
+
+    /** Interface text for the current language, with {placeholders}. */
+    function t(key, vars) {
+      const value = UI[state.lang][key] ?? UI[DEFAULT_LANG][key] ?? key;
+      if (typeof value !== 'string') return value;
+      return value.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+    }
+
+    function categoryLabel(cat) {
+      return UI[state.lang].categories[cat] || cat;
+    }
+
+    function langLocale() {
+      return (LANGS.find((l) => l.code === state.lang) || LANGS[0]).locale;
+    }
+
+    function mergeOverlay(base, over) {
+      if (over == null) return base;
+      if (Array.isArray(base) && Array.isArray(over)) {
+        return base.map((item, i) => mergeOverlay(item, over[i]));
+      }
+      if (base && over && typeof base === 'object' && typeof over === 'object' && !Array.isArray(over)) {
+        const out = { ...base };
+        for (const k of Object.keys(over)) out[k] = mergeOverlay(base[k], over[k]);
+        return out;
+      }
+      return over === '' ? base : over;
+    }
+
+    /** Data with the current language's overlay applied (falls back to Indonesian). */
+    function localize(data) {
+      if (!data || state.lang === DEFAULT_LANG || !data.i18n || !data.i18n[state.lang]) return data || {};
+      return mergeOverlay(data, data.i18n[state.lang]);
+    }
+
+    /** The object that inline edits should write to for the current language. */
+    function editTarget(block) {
+      if (state.lang === DEFAULT_LANG) return block.data;
+      block.data.i18n = block.data.i18n || {};
+      return (block.data.i18n[state.lang] = block.data.i18n[state.lang] || {});
+    }
+
+    /** Static markup marked with data-i18n / data-i18n-aria. */
+    function applyStaticI18n() {
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+      const select = document.querySelector('#msg-form select[name="purpose"]');
+      if (select) {
+        select.innerHTML =
+          `<option value="" disabled selected>${escapeHtml(t('msgPurposePick'))}</option>` +
+          t('msgPurposes').map((p) => `<option>${escapeHtml(p)}</option>`).join('');
+      }
+    }
+
+    function setLang(code) {
+      if (!pickLang(code) || code === state.lang) return;
+      state.lang = code;
+      localStorage.setItem('lang', code);
+      const url = new URL(window.location);
+      if (code === DEFAULT_LANG) url.searchParams.delete('lang');
+      else url.searchParams.set('lang', code);
+      window.history.replaceState({}, '', url);
+      applyStaticI18n();
+      applySeo();
+      applyNav();
+      renderPage();
+    }
+
+    async function init() {
+      const [res, session] = await Promise.all([
+        fetch('/api/bootstrap'),
+        fetch('/api/session').then((r) => r.json()).catch(() => ({}))
+      ]);
+      const data = await res.json();
+
+      // Page editing is for the logged-in admin only
+      state.isAdmin = Boolean(session.authenticated);
+      document.getElementById('wysiwyg-dock').hidden = !state.isAdmin;
+      if (!state.isAdmin) state.editMode = false;
+
+      state.pages = data.pages || {};
+      state.posts = data.posts || [];
+      state.menus = data.menus || [];
+      state.profile = data.profile || {};
+      state.nav = data.nav || {};
+      state.seo = data.seo || {};
+
+      applyStaticI18n();
+      applySeo();
+      applyNav();
+      renderPage();
+      updateEditUI();
+
+      // Track visit
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: `/?page=${state.currentSlug}` })
+      }).catch(() => {});
+    }
+
+    function applySeo() {
+      const seo = localize(state.seo);
+      document.title = seo.metaTitle || 'Doni Ramdhani';
+      document.getElementById('seo-desc').content = seo.metaDescription || '';
+      document.getElementById('seo-keys').content = seo.keywords || '';
+      document.getElementById('footer-copy').textContent = `© 2026 ${state.profile.name || 'Doni Ramdhani'}`;
+    }
+
+    function applyNav() {
+      const navEl = document.getElementById('floating-nav');
+      navEl.style.backgroundColor = state.nav.bgColor || '#ffffff';
+      navEl.style.color = state.nav.textColor || '#1e293b';
+      navEl.style.height = `${state.nav.height || 54}px`;
+      navEl.style.width = `${state.nav.width || 600}px`;
+
+      const logoImg = document.getElementById('nav-logo-img');
+      const logoText = document.getElementById('nav-logo-text');
+      if (state.nav.logoUrl) {
+        logoImg.src = state.nav.logoUrl;
+        logoImg.classList.remove('hidden');
+      } else {
+        logoImg.classList.add('hidden');
+      }
+      // Split into identifier / operator tokens: "DO/NI" -> DO · / · NI
+      const raw = state.nav.logoText || 'DO/NI';
+      logoText.className = 'logo-code';
+      logoText.setAttribute('aria-label', raw);
+      logoText.innerHTML =
+        raw
+          .split(/([^A-Za-z0-9\s]+)/)
+          .filter(Boolean)
+          .map((t) => `<span class="${/^[A-Za-z0-9\s]+$/.test(t) ? 'tok-id' : 'tok-op'}" aria-hidden="true">${escapeHtml(t)}</span>`)
+          .join('') + '<span class="tok-caret" aria-hidden="true"></span>';
+
+      const linksWrap = document.getElementById('nav-links');
+      linksWrap.innerHTML = '';
+      state.menus.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.textContent = m.label;
+        if (m.slug === state.currentSlug) btn.classList.add('active');
+        btn.onclick = () => goToPage(m.slug);
+        linksWrap.appendChild(btn);
+      });
+
+      // Language switch: ID | EN
+      const sw = document.createElement('div');
+      sw.className = 'lang-switch';
+      sw.setAttribute('role', 'group');
+      sw.setAttribute('aria-label', t('langLabel'));
+      LANGS.forEach((l) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = l.label;
+        b.title = l.name;
+        b.lang = l.code;
+        b.setAttribute('aria-label', l.name);
+        b.setAttribute('aria-pressed', String(l.code === state.lang));
+        b.onclick = () => setLang(l.code);
+        sw.appendChild(b);
+      });
+      linksWrap.appendChild(sw);
+    }
+
+    function renderPage() {
+      const page = state.pages[state.currentSlug] || state.pages['home'];
+      if (!page) return;
+
+      const card = document.getElementById('mini-card');
+      card.style.width = `${page.width || 600}px`;
+      card.style.height = `${page.height || 550}px`;
+      document.getElementById('card-w').value = page.width || 600;
+      document.getElementById('card-h').value = page.height || 550;
+
+      card.innerHTML = '';
+
+      page.blocks.forEach((block, index) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'wysiwyg-block';
+        wrapper.dataset.index = index;
+
+        if (state.editMode) {
+          wrapper.setAttribute('draggable', 'true');
+          wrapper.addEventListener('dragstart', (e) => {
+            state.dragSrcIndex = index;
+            e.dataTransfer.effectAllowed = 'move';
+          });
+          wrapper.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            wrapper.classList.add('drag-over');
+          });
+          wrapper.addEventListener('dragleave', () => wrapper.classList.remove('drag-over'));
+          wrapper.addEventListener('drop', (e) => {
+            e.preventDefault();
+            wrapper.classList.remove('drag-over');
+            if (state.dragSrcIndex !== null && state.dragSrcIndex !== index) {
+              const moved = page.blocks.splice(state.dragSrcIndex, 1)[0];
+              page.blocks.splice(index, 0, moved);
+              renderPage();
+            }
+          });
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'block-controls';
+        controls.innerHTML = `<span class="drag-handle" title="Geser blok">⋮⋮</span>`;
+        wrapper.appendChild(controls);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'block-del-btn';
+        delBtn.textContent = 'Hapus';
+        delBtn.onclick = () => {
+          page.blocks.splice(index, 1);
+          renderPage();
+        };
+        wrapper.appendChild(delBtn);
+
+        const content = document.createElement('div');
+        content.innerHTML = renderBlockHTML(block, index);
+        wrapper.appendChild(content);
+
+        // Bind inline contenteditable changes
+        wrapper.querySelectorAll('[data-field]').forEach((el) => {
+          if (state.editMode) {
+            el.setAttribute('contenteditable', 'true');
+            el.addEventListener('input', () => {
+              // Writes to the language currently shown (EN edits go into data.i18n.en)
+              editTarget(block)[el.dataset.field] = el.innerText;
+            });
+          }
+        });
+
+        // Bind inline edits for list items (e.g. skill_bars label / level)
+        if (state.editMode) {
+          wrapper.querySelectorAll('[data-item-field]').forEach((el) => {
+            el.setAttribute('contenteditable', 'true');
+            el.addEventListener('input', () => {
+              const i = Number(el.dataset.itemIndex);
+              const item = (block.data.items || [])[i];
+              if (!item) return;
+              if (el.dataset.itemField === 'level') {
+                // Numbers are the same in every language: always stored on the base item
+                item.level = clampLevel(el.innerText);
+                const fill = el.closest('.skill-bar-row').querySelector('.skill-bar-fill');
+                if (fill) fill.style.width = `${item.level}%`;
+              } else if (state.lang === DEFAULT_LANG) {
+                item[el.dataset.itemField] = el.innerText;
+              } else {
+                const target = editTarget(block);
+                target.items = target.items || [];
+                target.items[i] = target.items[i] || {};
+                target.items[i][el.dataset.itemField] = el.innerText;
+              }
+            });
+          });
+        }
+
+        card.appendChild(wrapper);
+      });
+
+      startTerminals(card, page);
+    }
+
+    // ---------------- Terminal block ----------------
+    // Each renderPage bumps termGen, so loops from a previous render stop by themselves.
+    let termGen = 0;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function startTerminals(card, page) {
+      const gen = ++termGen;
+      card.querySelectorAll('.term').forEach((el) => {
+        const idx = Number(el.closest('.wysiwyg-block').dataset.index);
+        runTerminal(el, (page.blocks[idx] || {}).data || {}, gen);
+      });
+    }
+
+    function termPromptHTML() {
+      const user = (state.profile.name || 'user').split(' ')[0].toLowerCase();
+      const host = (state.profile.location || 'localhost').split(',')[0].trim().toLowerCase().replace(/\s+/g, '-');
+      return `<span class="term-prompt">${escapeHtml(user)}<span class="term-at">@</span>${escapeHtml(host)}</span> <span class="term-dim">~ $</span>`;
+    }
+
+    function termCommand(raw) {
+      const input = raw.trim();
+      const [cmd, ...args] = input.split(/\s+/);
+      const out = (text, cls = 'term-out') => ({ text, cls });
+      const pages = state.pages;
+
+      switch (cmd) {
+        case '':
+          return [];
+        case 'help':
+          return [
+            out(t('termHelp')),
+            out(t('termTip'), 'term-dim')
+          ];
+        case 'whoami':
+          return [out(`${state.profile.name || 'user'} — ${localize(state.profile).role || ''}`)];
+        case 'skills': {
+          const bars = ((pages.about || {}).blocks || []).find((b) => b.type === 'skill_bars');
+          const items = bars ? localize(bars.data).items || [] : [];
+          if (!items.length) return [out(t('termNoData', { cmd: 'skills' }), 'term-dim')];
+          const w = Math.min(24, Math.max(...items.map((it) => it.label.length)));
+          return items.map((it) => {
+            const lvl = clampLevel(it.level);
+            const label = it.label.length > w ? it.label.slice(0, w - 1) + '…' : it.label.padEnd(w);
+            const filled = Math.round(lvl / 10);
+            return out(`${label}  [${'#'.repeat(filled)}${'-'.repeat(10 - filled)}] ${String(lvl).padStart(3)}%`);
+          });
+        }
+        case 'projects': {
+          const list = ((pages.project || {}).blocks || []).find((b) => b.type === 'project_list');
+          const projects = list ? list.data.projects || [] : [];
+          return projects.length
+            ? projects.map((p) => out(`${p.title.padEnd(28)}${p.stack || ''}`))
+            : [out(t('termNoData', { cmd: 'projects' }), 'term-dim')];
+        }
+        case 'contact':
+          return [
+            out(`email    ${state.profile.email || '-'}`),
+            out(`website  ${state.profile.website || '-'}`)
+          ];
+        case 'ls':
+          return [out(state.menus.filter((m) => m.slug !== 'home').map((m) => m.slug + '/').join('  '))];
+        case 'cd': {
+          const target = (args[0] || '~').replace(/\/$/, '');
+          const slug = target === '~' || target === '..' ? 'home' : target;
+          if (!pages[slug]) return [out(`bash: cd: ${target}: No such file or directory`, 'term-err')];
+          setTimeout(() => goToPage(slug), 250);
+          return [];
+        }
+        case 'date':
+          return [out(new Date().toLocaleString(langLocale(), { dateStyle: 'full', timeStyle: 'short' }))];
+        case 'echo':
+          return [out(args.join(' '))];
+        case 'sudo':
+          return [out(`${(state.profile.name || 'user').split(' ')[0].toLowerCase()} is not in the sudoers file. This incident will be reported.`, 'term-err')];
+        case 'clear':
+          return 'clear';
+        default:
+          return [out(`bash: ${cmd}: command not found`, 'term-err')];
+      }
+    }
+
+    const TERM_COMMANDS = ['help', 'whoami', 'skills', 'projects', 'contact', 'ls', 'cd', 'date', 'echo', 'clear'];
+
+    async function runTerminal(el, data, gen) {
+      const body = el.querySelector('.term-body');
+      const instant = state.editMode || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const alive = () => gen === termGen && body.isConnected;
+      body.innerHTML = '';
+
+      const addLine = (html, cls = '') => {
+        const line = document.createElement('div');
+        line.className = `term-line ${cls}`;
+        line.innerHTML = html;
+        body.appendChild(line);
+        body.scrollTop = body.scrollHeight;
+        return line;
+      };
+
+      const printResult = (result) => {
+        if (result === 'clear') {
+          body.innerHTML = '';
+          return;
+        }
+        result.forEach((r) => addLine(escapeHtml(r.text), r.cls));
+      };
+
+      // 1) Auto-typed intro
+      const intro = Array.isArray(data.intro) ? data.intro : ['whoami', 'skills', 'ls'];
+      for (const cmd of intro) {
+        if (!alive()) return;
+        const line = addLine(`${termPromptHTML()} <span class="cmd"></span><span class="term-caret"></span>`);
+        const cmdEl = line.querySelector('.cmd');
+        if (instant) {
+          cmdEl.textContent = cmd;
+        } else {
+          await sleep(350);
+          for (const ch of cmd) {
+            if (!alive()) return;
+            cmdEl.textContent += ch;
+            await sleep(55 + Math.random() * 70);
+          }
+          await sleep(220);
+        }
+        line.querySelector('.term-caret').remove();
+        printResult(termCommand(cmd));
+        if (!instant) await sleep(450);
+      }
+      if (!alive()) return;
+
+      // 2) Interactive prompt for visitors (not while editing the layout)
+      if (state.editMode) return;
+      addLine(escapeHtml(t('termHint')), 'term-dim');
+
+      const history = [];
+      let histPos = 0;
+
+      const newInputRow = () => {
+        const row = addLine(termPromptHTML(), 'term-input-row');
+        const input = document.createElement('input');
+        input.className = 'term-input';
+        input.setAttribute('aria-label', t('termInput'));
+        input.spellcheck = false;
+        input.autocomplete = 'off';
+        row.appendChild(input);
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const value = input.value;
+            row.classList.remove('term-input-row');
+            row.innerHTML = `${termPromptHTML()} ${escapeHtml(value)}`;
+            if (value.trim()) history.push(value);
+            histPos = history.length;
+            printResult(termCommand(value));
+            if (alive()) newInputRow().focus({ preventScroll: true });
+          } else if (e.key === 'ArrowUp' && history.length) {
+            e.preventDefault();
+            histPos = Math.max(0, histPos - 1);
+            input.value = history[histPos];
+          } else if (e.key === 'ArrowDown' && history.length) {
+            e.preventDefault();
+            histPos = Math.min(history.length, histPos + 1);
+            input.value = history[histPos] || '';
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            const v = input.value.trimStart();
+            const pool = v.startsWith('cd ') ? Object.keys(state.pages).map((s) => 'cd ' + s) : TERM_COMMANDS;
+            const hit = pool.filter((c) => c.startsWith(v));
+            if (hit.length === 1) input.value = hit[0] + (v.startsWith('cd ') ? '' : ' ');
+            else if (hit.length > 1) {
+              row.insertAdjacentHTML('beforebegin', `<div class="term-line term-dim">${escapeHtml(hit.join('  '))}</div>`);
+            }
+          }
+        });
+        return input;
+      };
+
+      newInputRow();
+      body.onclick = () => {
+        const input = body.querySelector('.term-input');
+        if (input && !window.getSelection().toString()) input.focus({ preventScroll: true });
+      };
+    }
+
+    function goToPage(slug) {
+      state.currentSlug = slug;
+      state.blogPost = null;
+      const url = new URL(window.location);
+      url.searchParams.set('page', slug);
+      url.searchParams.delete('post');
+      url.searchParams.delete('cat');
+      window.history.pushState({}, '', url);
+      applyNav();
+      renderPage();
+    }
+
+    // ---------------- Blog navigation ----------------
+    // Tabs and post titles are real links (?page=blog&cat=..&post=..), so they can be
+    // opened in new browser tabs or shared. A plain click is handled in-page instead.
+    // Category → Font Awesome icon (case-insensitive). Unknown categories get a hashtag.
+    const CATEGORY_ICONS = {
+      all: 'fa-solid fa-border-all',
+      backend: 'fa-solid fa-server',
+      'desain ui': 'fa-solid fa-pen-ruler',
+      haskell: 'fa-solid fa-code', // Font Awesome has no Haskell logo
+      linux: 'fa-brands fa-linux',
+      umum: 'fa-regular fa-folder'
+    };
+
+    function categoryIcon(cat) {
+      return CATEGORY_ICONS[String(cat).toLowerCase()] || 'fa-solid fa-hashtag';
+    }
+
+    function blogUrl({ cat = 'all', post = null } = {}) {
+      const p = new URLSearchParams({ page: 'blog' });
+      if (cat && cat !== 'all') p.set('cat', cat);
+      if (post) p.set('post', post);
+      if (state.lang !== DEFAULT_LANG) p.set('lang', state.lang); // shared links keep the language
+      return `?${p}`;
+    }
+
+    function openBlog(cat, post, push = true) {
+      state.currentSlug = 'blog';
+      state.blogCategory = cat || 'all';
+      state.blogPost = post || null;
+      if (push) window.history.pushState({}, '', blogUrl({ cat: state.blogCategory, post: state.blogPost }));
+      applyNav();
+      renderPage();
+      document.getElementById('mini-card').scrollTop = 0;
+    }
+
+    document.getElementById('mini-card').addEventListener('click', (e) => {
+      const link = e.target.closest('[data-blog-nav]');
+      if (!link || state.editMode) {
+        if (link) e.preventDefault(); // don't leave the page while editing
+        return;
+      }
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab/window
+      e.preventDefault();
+      openBlog(link.dataset.cat, link.dataset.post);
+    });
+
+    // ---------------- Message popup (Contact) ----------------
+    const msgDialog = document.getElementById('msg-dialog');
+    const msgForm = document.getElementById('msg-form');
+    const msgDone = document.getElementById('msg-done');
+    const msgError = document.getElementById('msg-error');
+    const msgSubmit = document.getElementById('msg-submit');
+
+    function openMessageDialog() {
+      msgForm.hidden = false;
+      msgDone.hidden = true;
+      msgError.textContent = '';
+      msgForm.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      msgDialog.showModal();
+      msgForm.elements.name.focus();
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-message]')) openMessageDialog();
+      if (e.target.closest('[data-close-message]')) msgDialog.close();
+    });
+
+    // Click on the dimmed backdrop closes the popup
+    msgDialog.addEventListener('click', (e) => {
+      if (e.target === msgDialog) msgDialog.close();
+    });
+
+    msgForm.addEventListener('input', (e) => e.target.removeAttribute('aria-invalid'));
+
+    msgForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = msgForm.elements;
+      const data = {
+        name: f.name.value.trim(),
+        email: f.email.value.trim(),
+        purpose: f.purpose.value,
+        body: f.body.value.trim()
+      };
+
+      // Check the fields before handing the message to WhatsApp
+      const invalid = [];
+      if (!data.name) invalid.push(f.name);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) invalid.push(f.email);
+      if (!data.purpose) invalid.push(f.purpose);
+      if (!data.body) invalid.push(f.body);
+      if (invalid.length) {
+        invalid.forEach((el) => el.setAttribute('aria-invalid', 'true'));
+        msgError.textContent = invalid.includes(f.email) && data.email
+          ? t('msgErrEmail')
+          : t('msgErrRequired');
+        invalid[0].focus();
+        return;
+      }
+
+      const waNumber = String(state.profile.whatsapp || '').replace(/\D/g, '');
+      if (!waNumber) {
+        msgError.textContent = t('msgErrNoWa');
+        return;
+      }
+
+      const text = [
+        t('waGreeting', { name: data.name, email: data.email }),
+        t('waPurpose', { purpose: data.purpose }),
+        '',
+        data.body
+      ].join('\n');
+      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+
+      // Open WhatsApp synchronously inside the click, otherwise popup blockers stop it.
+      window.open(waUrl, '_blank', 'noopener');
+
+      document.getElementById('msg-wa-link').href = waUrl;
+      msgForm.reset();
+      msgForm.hidden = true;
+      msgDone.hidden = false;
+      msgDone.querySelector('button').focus();
+    });
+
+    // Back/forward buttons
+    window.addEventListener('popstate', () => {
+      const p = new URLSearchParams(window.location.search);
+      state.currentSlug = p.get('post') ? 'blog' : p.get('page') || 'home';
+      state.blogCategory = p.get('cat') || 'all';
+      state.blogPost = p.get('post');
+      applyNav();
+      renderPage();
+    });
+
+    function clampLevel(v) {
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 0;
+    }
+
+    function renderBlockHTML(block) {
+      const d = localize(block.data); // block text in the current language
+      const profile = localize(state.profile);
+      if (block.type === 'hero_profile') {
+        return `
+          <div class="hero-box">
+            <img class="hero-avatar" src="${state.profile.avatar || ''}" alt="${state.profile.name || 'Doni Ramdhani'}">
+            <div>
+              <div class="hero-greeting" data-field="greeting">${escapeHtml(d.greeting || 'Halo, saya')}</div>
+              <h1 class="hero-name" data-field="name">${escapeHtml(state.profile.name || d.name || 'Doni Ramdhani')}</h1>
+              <div class="hero-sub" data-field="subtitle">${escapeHtml(profile.role || d.subtitle || '')}</div>
+              <p class="hero-summary" data-field="summary">${escapeHtml(d.summary || profile.bio || '')}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'quick_highlights') {
+        const items = (d.items || [])
+          .map(
+            (it) => `
+            <div class="highlight-item">
+              ${it.icon ? `<span class="highlight-icon" aria-hidden="true"><i class="${escapeHtml(it.icon)}"></i></span>` : ''}
+              <small>${escapeHtml(it.label)}</small>
+              <strong>${escapeHtml(it.value)}</strong>
+            </div>`
+          )
+          .join('');
+        return `<div class="highlights-grid">${items}</div>`;
+      }
+
+      if (block.type === 'text_section') {
+        return `
+          <h2 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Judul Bagian')}</h2>
+          <p class="sec-body" data-field="body">${escapeHtml(d.body || 'Klik teks ini di mode edit untuk mengubah isi paragraf.')}</p>
+        `;
+      }
+
+      if (block.type === 'skill_tags') {
+        const tags = (d.tags || []).map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('');
+        return `
+          <h3 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Keahlian')}</h3>
+          <div class="tag-list">${tags}</div>
+        `;
+      }
+
+      if (block.type === 'work_history') {
+        const items = (d.items || [])
+          .map(
+            (it, i) => `
+            <div class="work-item" role="listitem">
+              <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+              <span data-item-index="${i}" data-item-field="label">${escapeHtml(it.label)}</span>
+            </div>`
+          )
+          .join('');
+        return `
+          <h3 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Pernah Bekerja di')}</h3>
+          <div class="work-grid" role="list">${items}</div>
+        `;
+      }
+
+      if (block.type === 'terminal') {
+        return `
+          <div class="term">
+            <div class="term-bar">
+              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+              <span class="term-title">${escapeHtml(d.title || 'bash')}</span>
+            </div>
+            <div class="term-body" aria-live="polite"></div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'skill_bars') {
+        const rows = (d.items || [])
+          .map((it, i) => {
+            const level = clampLevel(it.level);
+            return `
+            <div class="skill-bar-row" role="listitem" aria-label="${escapeHtml(it.label)}: ${level}%">
+              <span class="skill-bar-label" data-item-index="${i}" data-item-field="label" title="${escapeHtml(it.label)}">${escapeHtml(it.label)}</span>
+              <div class="skill-bar-track"><div class="skill-bar-fill" style="width:${level}%"></div></div>
+              <span class="skill-bar-value"><span data-item-index="${i}" data-item-field="level">${level}</span>%</span>
+            </div>`;
+          })
+          .join('');
+        return `
+          <h3 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Kompetensi')}</h3>
+          <div class="skill-bars" role="list">${rows}</div>
+        `;
+      }
+
+      if (block.type === 'project_list') {
+        const cards = (d.projects || [])
+          .map(
+            (p) => `
+            <article class="project-card">
+              <span class="project-cat">${escapeHtml(p.category)}</span>
+              <h4>${escapeHtml(p.title)}</h4>
+              <p>${escapeHtml(p.desc)}</p>
+              <span class="project-stack">${escapeHtml(p.stack)}</span>
+            </article>`
+          )
+          .join('');
+        return `
+          <h2 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Proyek')}</h2>
+          <div class="project-grid">${cards}</div>
+        `;
+      }
+
+      if (block.type === 'project_item') {
+        return `
+          <article class="project-card">
+            <span class="project-cat" data-field="category">${escapeHtml(d.category || 'Web Application')}</span>
+            <h4 data-field="title">${escapeHtml(d.title || 'Nama Proyek Baru')}</h4>
+            <p data-field="desc">${escapeHtml(d.desc || 'Deskripsi singkat proyek baru yang dikembangkan.')}</p>
+            <span class="project-stack" data-field="stack">${escapeHtml(d.stack || 'Node.js, SQLite')}</span>
+          </article>
+        `;
+      }
+
+      if (block.type === 'blog_feed') {
+        const published = state.posts
+          .filter((p) => p.status === 'published')
+          .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+          .map((p) => localize(p)); // title / excerpt / content in the current language
+        const catOf = (p) => p.category || 'Umum'; // stable key (Indonesian) for filtering and URLs
+
+        // Single post view (?page=blog&post=slug)
+        const open = state.blogPost && published.find((p) => p.slug === state.blogPost);
+        if (open) {
+          const paragraphs = String(open.content || '')
+            .split(/\n\s*\n/)
+            .map((para) => `<p>${escapeHtml(para.trim())}</p>`)
+            .join('');
+          return `
+            <a class="post-back" href="${blogUrl({ cat: state.blogCategory })}" data-blog-nav data-cat="${escapeHtml(state.blogCategory)}">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ${escapeHtml(t('backToPosts'))}
+            </a>
+            <div class="blog-meta">${escapeHtml(open.created_at)} · <b>${escapeHtml(categoryLabel(catOf(open)))}</b></div>
+            <h2 class="post-title">${escapeHtml(open.title)}</h2>
+            <div class="post-content">${paragraphs}</div>
+          `;
+        }
+
+        // List view with category tabs on the side
+        const cats = [...new Set(published.map(catOf))].sort((a, b) => a.localeCompare(b));
+        const active = cats.includes(state.blogCategory) ? state.blogCategory : 'all';
+        const shown = active === 'all' ? published : published.filter((p) => catOf(p) === active);
+
+        const tab = (value, label, count) => `
+          <a class="blog-tab" role="tab" href="${blogUrl({ cat: value })}" data-blog-nav data-cat="${escapeHtml(value)}"
+             aria-selected="${value === active}">
+            <span class="blog-tab-label"><i class="${categoryIcon(value)}" aria-hidden="true"></i>${escapeHtml(label)}</span>
+            <span class="blog-tab-count">${count}</span>
+          </a>`;
+
+        const tabs = [tab('all', t('all'), published.length)]
+          .concat(cats.map((c) => tab(c, categoryLabel(c), published.filter((p) => catOf(p) === c).length)))
+          .join('');
+
+        const list = shown.length
+          ? shown
+              .map(
+                (post) => `
+                <article class="blog-item">
+                  <div class="blog-meta">${escapeHtml(post.created_at)} · <b>${escapeHtml(categoryLabel(catOf(post)))}</b></div>
+                  <h4><a href="${blogUrl({ cat: active, post: post.slug })}" data-blog-nav data-cat="${escapeHtml(active)}" data-post="${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a></h4>
+                  <p>${escapeHtml(post.excerpt)}</p>
+                </article>`
+              )
+              .join('')
+          : `<p class="sec-body">${escapeHtml(t('noPosts'))}</p>`;
+
+        return `
+          <h2 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Blog')}</h2>
+          <p class="sec-body" data-field="subtitle" style="margin-bottom:14px;">${escapeHtml(d.subtitle || '')}</p>
+          <div class="blog-layout">
+            <nav class="blog-tabs" role="tablist" aria-orientation="vertical" aria-label="${escapeHtml(t('postCategories'))}">${tabs}</nav>
+            <div class="blog-list" role="tabpanel">${list}</div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'contact_card') {
+        const website = state.profile.website || d.website || '';
+        const websiteHtml = /^https?:\/\//i.test(website)
+          ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${escapeHtml(website.replace(/^https?:\/\//i, ''))}</a>`
+          : escapeHtml(website);
+        return `
+          <h2 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Kontak')}</h2>
+          <p class="sec-body" data-field="desc">${escapeHtml(d.desc || '')}</p>
+          <div class="contact-grid">
+            <div class="contact-row"><span>Email</span><strong>${escapeHtml(state.profile.email || d.email || '')}</strong></div>
+            <div class="contact-row"><span>Website</span><strong>${websiteHtml}</strong></div>
+            <div class="contact-row"><span>${escapeHtml(t('location'))}</span><strong>${escapeHtml(profile.location || d.location || '')}</strong></div>
+          </div>
+          <button type="button" class="msg-open-btn" data-open-message>
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ${escapeHtml(t('sendMessage'))}
+          </button>
+        `;
+      }
+
+      return '';
+    }
+
+    function addBlock(type) {
+      const page = state.pages[state.currentSlug];
+      if (!page) return;
+      const id = 'blk-' + Date.now();
+      if (type === 'text_section') {
+        page.blocks.push({
+          id,
+          type: 'text_section',
+          data: { heading: 'Subjudul Baru', body: 'Tulis konten Anda di sini...' }
+        });
+      } else if (type === 'project_item') {
+        page.blocks.push({
+          id,
+          type: 'project_item',
+          data: {
+            category: 'Custom System',
+            title: 'Proyek Baru',
+            desc: 'Deskripsi ringkas solusi yang dibangun.',
+            stack: 'Node.js, SQLite'
+          }
+        });
+      }
+      renderPage();
+    }
+
+    function updateEditUI() {
+      const card = document.getElementById('mini-card');
+      const tools = document.getElementById('edit-tools');
+      const toggleBtn = document.getElementById('toggle-edit-btn');
+
+      if (state.editMode) {
+        card.classList.add('edit-active');
+        tools.classList.remove('hidden');
+        toggleBtn.textContent = '✕ Keluar Mode Edit';
+      } else {
+        card.classList.remove('edit-active');
+        tools.classList.add('hidden');
+        toggleBtn.textContent = '✎ Mode Edit Halaman';
+      }
+    }
+
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+      state.editMode = !state.editMode;
+      updateEditUI();
+      renderPage();
+    });
+
+    document.getElementById('card-w').addEventListener('input', (e) => {
+      const page = state.pages[state.currentSlug];
+      page.width = Number(e.target.value) || 600;
+      document.getElementById('mini-card').style.width = `${page.width}px`;
+    });
+
+    document.getElementById('card-h').addEventListener('input', (e) => {
+      const page = state.pages[state.currentSlug];
+      page.height = Number(e.target.value) || 550;
+      document.getElementById('mini-card').style.height = `${page.height}px`;
+    });
+
+    document.getElementById('save-layout-btn').addEventListener('click', async () => {
+      const page = state.pages[state.currentSlug];
+      const btn = document.getElementById('save-layout-btn');
+      btn.textContent = 'Menyimpan...';
+
+      await fetch(`/api/pages/${state.currentSlug}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          width: page.width,
+          height: page.height,
+          blocks: page.blocks
+        })
+      });
+
+      btn.textContent = '✓ Tersimpan';
+      setTimeout(() => (btn.textContent = 'Simpan Layout'), 1500);
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
