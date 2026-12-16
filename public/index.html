@@ -1016,7 +1016,7 @@
 
   <!-- Custom Floating Navigation Panel -->
   <nav class="floating-nav" id="floating-nav">
-    <a href="?page=home" class="nav-brand" id="nav-brand">
+    <a href="/" class="nav-brand" id="nav-brand">
       <img id="nav-logo-img" class="hidden" alt="Logo">
       <span id="nav-logo-text"></span>
     </a>
@@ -1121,13 +1121,24 @@
       blogPost: null
     };
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('page')) state.currentSlug = params.get('page');
-    if (params.get('cat')) state.blogCategory = params.get('cat');
-    if (params.get('post')) {
-      state.currentSlug = 'blog';
-      state.blogPost = params.get('post');
+    // Clean URLs: /  ·  /about  ·  /blog?cat=..  ·  /blog/<post>. Language stays ?lang=en.
+    function readRoute() {
+      let parts = [];
+      try {
+        parts = window.location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      } catch {}
+      return {
+        slug: parts[0] || 'home',
+        post: parts[0] === 'blog' && parts[1] ? parts[1] : null,
+        cat: new URLSearchParams(window.location.search).get('cat') || 'all'
+      };
     }
+
+    const params = new URLSearchParams(window.location.search);
+    const route = readRoute();
+    state.currentSlug = route.slug;
+    state.blogCategory = route.cat;
+    state.blogPost = route.post;
     if (params.get('edit') === '1') state.editMode = true;
 
     // ---------------- Language (ID / EN) ----------------
@@ -1315,7 +1326,7 @@
       fetch('/api/track', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path: `/?page=${state.currentSlug}` })
+        body: JSON.stringify({ path: window.location.pathname })
       }).catch(() => {});
     }
 
@@ -1667,17 +1678,14 @@
     function goToPage(slug) {
       state.currentSlug = slug;
       state.blogPost = null;
-      const url = new URL(window.location);
-      url.searchParams.set('page', slug);
-      url.searchParams.delete('post');
-      url.searchParams.delete('cat');
-      window.history.pushState({}, '', url);
+      const edit = new URLSearchParams(window.location.search).get('edit'); // stay in edit mode
+      window.history.pushState({}, '', siteUrl(pageUrl(slug), { edit }));
       applyNav();
       renderPage();
     }
 
     // ---------------- Blog navigation ----------------
-    // Tabs and post titles are real links (?page=blog&cat=..&post=..), so they can be
+    // Tabs and post titles are real links (/blog?cat=.. and /blog/<post>), so they can be
     // opened in new browser tabs or shared. A plain click is handled in-page instead.
     // Category → Font Awesome icon (case-insensitive). Unknown categories get a hashtag.
     const CATEGORY_ICONS = {
@@ -1693,12 +1701,22 @@
       return CATEGORY_ICONS[String(cat).toLowerCase()] || 'fa-solid fa-hashtag';
     }
 
+    // Path plus query; shared links keep the language.
+    function siteUrl(path, extra = {}) {
+      const p = new URLSearchParams();
+      for (const [k, v] of Object.entries(extra)) if (v) p.set(k, v);
+      if (state.lang !== DEFAULT_LANG) p.set('lang', state.lang);
+      const qs = p.toString();
+      return qs ? `${path}?${qs}` : path;
+    }
+
+    function pageUrl(slug) {
+      return slug === 'home' ? '/' : `/${encodeURIComponent(slug)}`;
+    }
+
     function blogUrl({ cat = 'all', post = null } = {}) {
-      const p = new URLSearchParams({ page: 'blog' });
-      if (cat && cat !== 'all') p.set('cat', cat);
-      if (post) p.set('post', post);
-      if (state.lang !== DEFAULT_LANG) p.set('lang', state.lang); // shared links keep the language
-      return `?${p}`;
+      const path = post ? `/blog/${encodeURIComponent(post)}` : '/blog';
+      return siteUrl(path, { cat: cat && cat !== 'all' ? cat : null });
     }
 
     function openBlog(cat, post, push = true) {
@@ -1801,10 +1819,10 @@
 
     // Back/forward buttons
     window.addEventListener('popstate', () => {
-      const p = new URLSearchParams(window.location.search);
-      state.currentSlug = p.get('post') ? 'blog' : p.get('page') || 'home';
-      state.blogCategory = p.get('cat') || 'all';
-      state.blogPost = p.get('post');
+      const r = readRoute();
+      state.currentSlug = r.slug;
+      state.blogCategory = r.cat;
+      state.blogPost = r.post;
       applyNav();
       renderPage();
     });
@@ -1942,7 +1960,7 @@
           .map((p) => localize(p)); // title / excerpt / content in the current language
         const catOf = (p) => p.category || 'Umum'; // stable key (Indonesian) for filtering and URLs
 
-        // Single post view (?page=blog&post=slug)
+        // Single post view (/blog/<slug>)
         const open = state.blogPost && published.find((p) => p.slug === state.blogPost);
         if (open) {
           const paragraphs = String(open.content || '')

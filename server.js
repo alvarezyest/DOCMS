@@ -31,6 +31,44 @@ function cleanPostI18n(input) {
   return JSON.stringify(out);
 }
 
+/**
+ * Is this a clean site URL served by index.html? /<page-slug> or /blog/<post-slug>.
+ * Unknown slugs return false, so they still get a real 404.
+ */
+function isSiteRoute(pathname, authed) {
+  let parts;
+  try {
+    parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return false;
+  }
+  if (parts.length === 1) {
+    return Boolean(db.prepare('SELECT 1 FROM pages WHERE slug = ?').get(parts[0]));
+  }
+  if (parts.length === 2 && parts[0] === 'blog') {
+    const sql = `SELECT 1 FROM posts WHERE slug = ? ${authed ? '' : "AND status = 'published'"}`;
+    return Boolean(db.prepare(sql).get(parts[1]));
+  }
+  return false;
+}
+
+/** Old links (/?page=about, /?page=blog&post=x) → their clean URL, keeping other params. */
+function legacyRedirect(parsedUrl) {
+  const q = new URLSearchParams(parsedUrl.searchParams);
+  const page = q.get('page');
+  const post = q.get('post');
+  if (!page && !post) return null;
+  q.delete('page');
+  q.delete('post');
+  const path = post
+    ? `/blog/${encodeURIComponent(post)}`
+    : page === 'home'
+      ? '/'
+      : `/${encodeURIComponent(page)}`;
+  const qs = q.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
 function redirect(res, location) {
   res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
   res.end();
@@ -357,6 +395,11 @@ const server = http.createServer(async (req, res) => {
       if (authed) return redirect(res, '/admin');
       filePath = path.join(PUBLIC_DIR, 'login.html');
     } else if (pathname === '/') {
+      const target = method === 'GET' && legacyRedirect(parsedUrl);
+      if (target) {
+        res.writeHead(301, { Location: target });
+        return res.end();
+      }
       filePath = path.join(PUBLIC_DIR, 'index.html');
     } else {
       const safePath = path.normalize(pathname).replace(/^(\.\.[/\\])+/, '');
@@ -366,6 +409,11 @@ const server = http.createServer(async (req, res) => {
     if (!filePath.startsWith(PUBLIC_DIR)) {
       res.writeHead(403);
       return res.end('Forbidden');
+    }
+
+    const isFile = fs.existsSync(filePath) && fs.statSync(filePath).isFile();
+    if (!isFile && (method === 'GET' || method === 'HEAD') && isSiteRoute(pathname, authed)) {
+      filePath = path.join(PUBLIC_DIR, 'index.html'); // the page itself renders the route
     }
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
