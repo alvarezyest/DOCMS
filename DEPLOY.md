@@ -12,7 +12,7 @@ DOCMS memakai modul bawaan `node:sqlite`, jadi butuh **Node.js 22.13 atau lebih 
 ## 2. Upload file
 Pilih salah satu:
 
-- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path misalnya `/home/USERNAME/docms`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub.
+- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path `/home/USERNAME/repositories/DOCMS`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub. Lalu buka **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**. File [.cpanel.yml](.cpanel.yml) menyalin kode ke `/home/USERNAME/docms` tanpa menyentuh `data/` dan `public/uploads/`, lalu me-restart aplikasi.
 - **File Manager:** buat zip proyek **tanpa folder `data/`**, upload ke `/home/USERNAME/docms`, lalu Extract.
 
 Taruh di luar `public_html`. Node yang melayani semua file, termasuk folder `public/`.
@@ -49,8 +49,9 @@ Database `data/cms.sqlite` dibuat otomatis berisi konten awal saat aplikasi pert
 cPanel → **SSL/TLS Status** → Run AutoSSL. Aktifkan juga **Force HTTPS Redirect** di menu Domains.
 
 ## 6. Update dan restart
-- Ambil kode baru: Git Version Control → **Update from Remote**, atau upload ulang file.
-- Klik **Restart** di Setup Node.js App, atau jalankan `touch tmp/restart.txt` di folder aplikasi.
+- **Lewat Git:** Git Version Control → Manage → **Pull or Deploy** → **Update from Remote**, lalu **Deploy HEAD Commit**. Aplikasi otomatis di-restart.
+- **Lewat File Manager:** upload ulang file, lalu klik **Restart** di Setup Node.js App (atau jalankan `touch tmp/restart.txt` di folder aplikasi).
+- Kalau Application root bukan `docms`, ubah `DEPLOYPATH` di [.cpanel.yml](.cpanel.yml).
 
 ## 7. Backup
 Yang perlu di-backup: **`data/`** (database) dan **`public/uploads/`** (gambar). Keduanya tidak ada di repo Git.
