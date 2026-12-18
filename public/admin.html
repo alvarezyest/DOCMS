@@ -564,7 +564,7 @@
           <div class="card-header">
             <div>
               <h2>Kustomisasi Panel Navigasi</h2>
-              <p>Atur tampilan floating navbar: posisi, icon, warna, ukuran, dan logo.</p>
+              <p>Atur tampilan floating navbar: posisi, icon, warna, ukuran, dan logo. Di HP dan tablet, panel selalu di samping kiri.</p>
             </div>
           </div>
           <div class="form-grid">
@@ -885,9 +885,9 @@
       document.getElementById('nav-height').disabled = vertical;
       document.getElementById('nav-position-hint').textContent = {
         top: 'Di posisi atas, icon selalu tampil bersama tulisannya. Lebar panel mengikuti kartu halaman.',
-        bottom: 'Panel menempel di bawah kartu dan selebar kartu. Di HP, logo disembunyikan.',
-        left: 'Panel menempel di samping kartu dan setinggi kartu. Di HP, panel otomatis pindah ke bawah kartu.',
-        right: 'Panel menempel di samping kartu dan setinggi kartu. Di HP, panel otomatis pindah ke bawah kartu.'
+        bottom: 'Panel menempel di bawah kartu dan selebar kartu.',
+        left: 'Panel menempel di samping kartu dan setinggi kartu.',
+        right: 'Panel menempel di samping kartu dan setinggi kartu.'
       }[pos];
     }
     document.getElementById('nav-position').addEventListener('change', updateNavHint);

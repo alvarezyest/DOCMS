@@ -94,34 +94,28 @@
       color: inherit;
     }
 
-    /* Code-style logo text: identifiers + operators, like syntax highlighting */
+    /* Code-style logo text in a black circle, a bit smaller than a menu icon button.
+       A longer text stretches the circle into a pill. */
     .logo-code {
       font-family: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-      font-size: 0.98rem;
+      font-size: 9px;
       font-weight: 700;
-      letter-spacing: 0;
+      line-height: 1;
+      letter-spacing: -0.3px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      flex: none;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 2px;
+      border-radius: 999px;
+      background: #000000;
+      color: #ffffff;
+      white-space: nowrap;
     }
 
-    .logo-code .tok-id { color: inherit; } /* follows the nav text colour set in admin */
-    .logo-code .tok-op { color: #94a3b8; font-weight: 400; margin: 0 1px; }
-
-    .logo-code .tok-caret {
-      width: 0.55em;
-      height: 2px;
-      margin-left: 3px;
-      align-self: flex-end;
-      margin-bottom: 0.3em;
-      background: currentColor;
-      animation: logo-blink 1.1s steps(1) infinite;
-    }
-
-    @keyframes logo-blink { 50% { opacity: 0; } }
-
-    @media (prefers-reduced-motion: reduce) {
-      .logo-code .tok-caret { animation: none; }
-    }
+    .logo-code .tok-op { color: #cbd5e1; font-weight: 400; }
 
     .nav-brand img {
       height: 28px;
@@ -772,6 +766,35 @@
       margin-top: 12px;
     }
 
+    /* The whole map is a link to Google Maps; the pin marks its centre */
+    .contact-map {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .contact-map-view { position: relative; display: block; margin-bottom: 8px; }
+    .contact-map iframe {
+      display: block;
+      width: 100%;
+      height: 170px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: #f8fafc;
+      pointer-events: none;
+    }
+    .contact-map-pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -100%);
+      font-size: 1.8rem;
+      color: #dc2626;
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.35));
+    }
+    .contact-map:hover { color: var(--text-main); text-decoration: underline; text-underline-offset: 3px; }
+
     .contact-row {
       display: flex;
       justify-content: space-between;
@@ -1059,186 +1082,178 @@
     /* Admin only: stop above the edit dock instead of sliding under it */
     body[data-nav="bottom"]:has(.wysiwyg-dock:not([hidden])) .floating-nav { bottom: 76px; }
 
-    @media (min-width: 641px) {
-      /* Panel and card side by side, centred together; footer under the card */
-      body[data-nav="left"], body[data-nav="right"] {
-        --rail: 176px;
-        display: grid;
-        grid-template-columns: var(--rail) minmax(0, var(--card-w, 600px));
-        justify-content: center;
-        align-content: center;
-        gap: var(--stack-gap) 0;
-      }
-      body[data-nav="right"] { grid-template-columns: minmax(0, var(--card-w, 600px)) var(--rail); }
-      body[data-nav="left"][data-nav-icons], body[data-nav="right"][data-nav-icons] { --rail: 72px; }
+    /* Side panel and card next to each other, centred together; footer under the card */
+    body:is([data-nav="left"], [data-nav="right"]) {
+      --rail: 176px;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, var(--card-w, 600px));
+      grid-template-rows: minmax(0, max(480px, var(--card-h, 550px))) auto; /* never lower than the menu */
+      justify-content: center;
+      align-content: center;
+      gap: var(--stack-gap) 0;
+    }
+    body[data-nav="right"] { grid-template-columns: minmax(0, var(--card-w, 600px)) var(--rail); }
+    body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] { --rail: 72px; }
 
-      body[data-nav="left"] :is(.mini-card-stage, .minimal-footer) { grid-column: 2; }
-      body[data-nav="right"] :is(.mini-card-stage, .minimal-footer) { grid-column: 1; }
-      body:is([data-nav="left"], [data-nav="right"]) .mini-card-stage { grid-row: 1; }
-      body:is([data-nav="left"], [data-nav="right"]) .minimal-footer { grid-row: 2; justify-self: center; }
+    body[data-nav="left"] :is(.mini-card-stage, .minimal-footer) { grid-column: 2; }
+    body[data-nav="right"] :is(.mini-card-stage, .minimal-footer) { grid-column: 1; }
+    body:is([data-nav="left"], [data-nav="right"]) .mini-card-stage { grid-row: 1; align-self: stretch; }
+    body:is([data-nav="left"], [data-nav="right"]) .minimal-footer { grid-row: 2; justify-self: center; }
 
-      body[data-nav="left"] .floating-nav, body[data-nav="right"] .floating-nav {
-        grid-row: 1;
-        align-self: stretch; /* exactly as tall as the card */
-        height: auto;
-        flex-direction: column;
-        justify-content: flex-start;
-        padding: 0;
-      }
-      body[data-nav="left"] .floating-nav {
-        grid-column: 1;
-        width: calc(100% + 1px); /* share the card's border line */
-        max-width: none;
-        border-radius: 20px 0 0 20px;
-        clip-path: inset(-60px 0 -60px -60px);
-      }
-      body[data-nav="right"] .floating-nav {
-        grid-column: 2;
-        width: calc(100% + 1px);
-        max-width: none;
-        margin-left: -1px;
-        border-radius: 0 20px 20px 0;
-        clip-path: inset(-60px -60px -60px 0);
-      }
+    body:is([data-nav="left"], [data-nav="right"]) .floating-nav {
+      grid-row: 1;
+      align-self: stretch; /* exactly as tall as the card */
+      width: calc(100% + 1px); /* share the card's border line */
+      max-width: none;
+      height: auto;
+      min-height: 0;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    body[data-nav="left"] .floating-nav {
+      grid-column: 1;
+      border-radius: 20px 0 0 20px;
+      clip-path: inset(-60px 0 -60px -60px);
+    }
+    body[data-nav="right"] .floating-nav {
+      grid-column: 2;
+      margin-left: -1px;
+      border-radius: 0 20px 20px 0;
+      clip-path: inset(-60px -60px -60px 0);
+    }
+    body[data-nav="left"] .mini-card { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    body[data-nav="right"] .mini-card { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
-      body[data-nav="left"] .mini-card { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-      body[data-nav="right"] .mini-card { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-      /* never lower than the menu itself, so both stay the same height */
-      body:is([data-nav="left"], [data-nav="right"]) .mini-card { min-height: max(480px, var(--card-h, 550px)); }
+    /* Logo on top, menu in the middle, language at the bottom */
+    body:is([data-nav="left"], [data-nav="right"]) .nav-inner {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      min-height: 0;
+      padding: 26px 14px;
+      overflow-y: auto; /* only for extreme cases: very low screens or a lot of menus */
+      scrollbar-width: none;
+    }
+    body:is([data-nav="left"], [data-nav="right"]) .nav-inner::-webkit-scrollbar { display: none; }
+    body:is([data-nav="left"], [data-nav="right"]) .nav-brand { max-width: 100%; }
+    body:is([data-nav="left"], [data-nav="right"]) .nav-brand img { max-width: 100%; object-fit: contain; }
+    body:is([data-nav="left"], [data-nav="right"]) .nav-links { flex: 1 0 auto; flex-direction: column; width: 100%; gap: 8px; }
+    /* equal free space above and below the menu items */
+    body:is([data-nav="left"], [data-nav="right"]) .nav-links > button:first-child { margin-top: auto; }
+    body:is([data-nav="left"], [data-nav="right"]):not([data-nav-icons]) .nav-links > button {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+    body:is([data-nav="left"], [data-nav="right"]) .nav-links > button i { width: 1.25em; text-align: center; }
+    body:is([data-nav="left"], [data-nav="right"]) .lang-switch {
+      justify-content: center;
+      width: 100%;
+      gap: 6px;
+      margin: auto 0 0;
+      padding: 16px 0 0; /* with the 8px gap: same 24px as below the logo */
+      border-left: 0;
+    }
+    body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .lang-switch { flex-direction: column; }
 
-      /* Logo on top, menu in the middle, language at the bottom. As tall as the panel, but
-         never taller than the screen: on long pages it travels along inside the panel */
-      body:is([data-nav="left"], [data-nav="right"]) .nav-inner {
-        position: sticky;
-        top: 0;
-        flex: 1 1 auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 24px;
-        width: 100%;
-        max-height: max(480px, 100dvh);
-        padding: 26px 14px;
-      }
+    /* Side panel: blog categories in a row above the posts */
+    body:is([data-nav="left"], [data-nav="right"]) .blog-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    body:is([data-nav="left"], [data-nav="right"]) .blog-tabs {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    body:is([data-nav="left"], [data-nav="right"]) .blog-tab { width: auto; }
 
-      body:is([data-nav="left"], [data-nav="right"]) .nav-brand { max-width: 100%; }
-      body:is([data-nav="left"], [data-nav="right"]) .nav-brand img { max-width: 100%; object-fit: contain; }
-      body:is([data-nav="left"], [data-nav="right"]) .nav-links { flex: 1 1 auto; flex-direction: column; width: 100%; gap: 8px; }
-      /* equal free space above and below the menu items */
-      body:is([data-nav="left"], [data-nav="right"]) .nav-links > button:first-child { margin-top: auto; }
-      body:is([data-nav="left"], [data-nav="right"]):not([data-nav-icons]) .nav-links > button {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 10px;
-        padding: 10px 12px;
-      }
-      body:is([data-nav="left"], [data-nav="right"]) .nav-links > button i { width: 1.25em; text-align: center; }
-      body:is([data-nav="left"], [data-nav="right"]) .lang-switch {
-        justify-content: center;
-        width: 100%;
-        gap: 6px;
-        margin: auto 0 0;
-        padding: 16px 0 0; /* with the 8px gap: same 24px as below the logo */
-        border-left: 0;
-      }
+    /* ---- Every page has the same size and fits the screen ----
+       The card shrinks on low screens and fitPage() scales its content to match.
+       Only the blog scrolls, inside the card. Edit mode keeps the natural size. */
+    body { height: 100dvh; min-height: 0; padding-bottom: 24px; }
+    body:has(.wysiwyg-dock:not([hidden])) { padding-bottom: 84px; }
+    .floating-nav, .minimal-footer { flex: none; }
+    .mini-card-stage { flex: 0 1 var(--card-h, 550px); min-height: 0; }
+    .mini-card { height: 100% !important; }
 
-      /* Narrow rail */
-      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .logo-code { font-size: 0.74rem; flex-wrap: wrap; justify-content: center; }
-      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .tok-caret { display: none; }
-      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .lang-switch { flex-direction: column; }
+    body:has(.mini-card.edit-active) { height: auto; min-height: 100dvh; padding-bottom: 220px; }
+    body:is([data-nav="left"], [data-nav="right"]):has(.mini-card.edit-active) { grid-template-rows: auto auto; }
+    body:has(.mini-card.edit-active) .mini-card-stage { flex: none; }
+    .mini-card.edit-active { height: auto !important; min-height: max(480px, var(--card-h, 550px)); overflow: visible; }
+
+    /* Low screens: a tighter menu */
+    @media (max-height: 620px) {
+      body:is([data-nav="left"], [data-nav="right"]) .nav-inner { gap: 10px; padding: 14px 10px; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links { gap: 2px; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links > button { height: 32px; padding-block: 0; }
+      body:is([data-nav="left"], [data-nav="right"]) .lang-switch { gap: 2px; padding-top: 8px; }
+    }
+    @media (max-height: 480px) {
+      body:not(:has(.mini-card.edit-active)) { padding-top: 8px; padding-bottom: 8px; }
+      .minimal-footer { display: none; }
+      body:is([data-nav="left"], [data-nav="right"]) { row-gap: 0; }
     }
 
-    /* ---- Tablet and phone: the page scrolls, not the card; the nav stays on top ---- */
-    @media (max-width: 1024px) {
-      body, body[data-nav] { align-content: start; }
-      body:not([data-nav="left"], [data-nav="right"]) { justify-content: flex-start; } /* nav keeps its place between short and long pages */
-      body[data-nav="top"] .floating-nav { position: sticky; top: 0; }
-
-      /* !important: size comes from inline styles set in the admin */
-      .mini-card {
-        height: auto !important;
-        min-height: var(--card-h, 550px);
-        overflow: visible;
-      }
-
-      .blog-tabs { top: 16px; }
-      body[data-nav="top"] .blog-tabs { top: calc(var(--nav-h, 54px) + 28px); }
-
-      /* keep the last content clear of the (taller) edit dock */
-      body:has(.mini-card.edit-active) { padding-bottom: 220px; }
-      body[data-nav="bottom"]:has(.mini-card.edit-active) .floating-nav { bottom: 160px; }
-    }
-
-    /* ---- Phone ---- */
+    /* ---- Phone: the card fills the screen next to a narrow icon panel ---- */
     @media (max-width: 640px) {
-      body { padding: 12px 12px 84px; --stack-gap: 12px; }
+      body { --stack-gap: 6px; padding: 10px 8px; }
+      body:has(.wysiwyg-dock:not([hidden])) { padding-bottom: 72px; }
+      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] { --rail: 54px; }
+      body:is([data-nav="left"], [data-nav="right"]):not(:has(.mini-card.edit-active)) { grid-template-rows: minmax(0, 1fr) auto; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-inner { padding-inline: 6px; }
+      .nav-links .lang-switch button { padding: 8px; }
+      .minimal-footer { padding: 4px 8px; }
 
-      .nav-links .lang-switch button { padding: 9px 11px; }
+      .mini-card { --pad-x: 16px; padding: 20px var(--pad-x); }
+      .wysiwyg-block { margin-bottom: 16px; }
 
-      /* Top: two rows, logo + language, then the menu */
-      body[data-nav="top"] .floating-nav {
-        height: auto !important;
-        flex-wrap: wrap;
-        gap: 6px 2px;
-        padding: 8px;
-      }
-      body[data-nav="top"] .floating-nav::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
-      body[data-nav="top"] .nav-links { display: contents; }
-      body[data-nav="top"] .nav-brand { order: 0; padding-left: 8px; }
-      body[data-nav="top"] .lang-switch { order: 1; margin-left: auto; padding-left: 0; border-left: 0; }
-      body[data-nav="top"] .nav-links > button { order: 3; }
-
-      /* Icon above a small label, like an app's tab bar */
-      .nav-links > button { flex: 1 1 auto; flex-direction: column; gap: 4px; padding: 7px 3px; font-size: 0.74rem; }
-      .nav-links > button i { font-size: 0.95rem; }
-
-      /* Bottom: a full-width bar without the logo (there is no room for a side
-         panel on a phone, so applyNav() turns left/right into this too) */
-      body[data-nav="bottom"] { --nav-h: 58px; }
-      body[data-nav="bottom"] .floating-nav,
-      body[data-nav="bottom"][data-nav-icons] .floating-nav {
-        width: 100%;
-        height: var(--nav-h) !important;
-        padding: 0 8px;
-      }
-      body[data-nav="bottom"] .nav-brand { display: none; }
-      body[data-nav="bottom"] .nav-links { width: 100%; }
-      body[data-nav="bottom"] .nav-links > button { flex: 1 1 0; width: auto; min-width: 0; font-size: 0.68rem; }
-      body[data-nav="bottom"] .lang-switch { margin-left: 2px; padding-left: 4px; gap: 0; }
-      body[data-nav="bottom"] .lang-switch button { padding: 10px 7px; }
-
-      .mini-card { min-height: 0; padding: 22px 18px; }
-
-      .hero-box { flex-direction: column; align-items: center; text-align: center; }
-      .hero-avatar { width: 128px; height: 170px; align-self: center; }
+      .hero-box { gap: 14px; }
+      .hero-avatar { width: 88px; }
+      .hero-name { font-size: 1.25rem; }
+      .hero-greeting { font-size: 0.7rem; }
+      .hero-sub { font-size: 0.8rem; margin-bottom: 6px; }
+      .hero-summary, .sec-body { font-size: 0.82rem; line-height: 1.55; }
 
       .highlights-grid, .project-grid { grid-template-columns: minmax(0, 1fr); }
-      .highlight-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; }
+      .highlights-grid { gap: 8px; }
+      .highlight-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; padding: 9px 12px; }
+      .highlight-item small { margin-bottom: 1px; }
       .highlight-icon { grid-row: 1 / 3; margin: 0; align-self: center; text-align: center; }
 
-      .work-item { gap: 6px; padding: 10px; }
-      .term { font-size: clamp(0.62rem, 2.85vw, 0.74rem); } /* a skills row fits on one line */
+      .project-grid { gap: 8px; }
+      .project-card { padding: 9px 12px; }
+      .project-cat { font-size: 0.64rem; }
+      .project-card h4 { margin: 1px 0 3px; font-size: 0.86rem; }
+      .project-card p { margin-bottom: 5px; font-size: 0.76rem; line-height: 1.4; }
+      .project-stack { padding: 2px 7px; font-size: 0.68rem; }
+
+      .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .work-item { gap: 6px; padding: 9px 10px; font-size: 0.74rem; }
+      .term { font-size: clamp(0.5rem, 2.55vw, 0.62rem); } /* a skills row fits on one line */
 
       /* Label and value on one line, bar below */
-      .skill-bars { gap: 12px; }
-      .skill-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; }
+      .skill-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
       .skill-bar-label { white-space: normal; }
-      .skill-bar-track { grid-row: 2; grid-column: 1 / -1; }
+      .skill-bar-track { grid-row: 2; grid-column: 1 / -1; height: 6px; }
 
       /* Categories become a swipeable row above the posts */
-      .blog-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .blog-tabs {
-        position: static;
-        flex-direction: row;
+      body:is([data-nav="left"], [data-nav="right"]) .blog-tabs {
+        flex-wrap: nowrap;
         gap: 6px;
-        margin: 0 -18px;
-        padding: 0 18px;
+        margin: 0 calc(-1 * var(--pad-x));
+        padding: 0 var(--pad-x);
+        border-bottom: 0;
         overflow-x: auto;
         scrollbar-width: none;
       }
       .blog-tabs::-webkit-scrollbar { display: none; }
       .blog-tab {
-        width: auto;
         flex: none;
         padding: 9px 12px;
         border: 1px solid var(--border-soft);
@@ -1246,7 +1261,7 @@
         white-space: nowrap;
       }
 
-      .contact-row { gap: 12px; }
+      .contact-row { gap: 12px; padding: 10px 12px; font-size: 0.78rem; }
       .contact-row span { flex: none; }
       .contact-row strong { min-width: 0; overflow-wrap: anywhere; text-align: right; }
 
@@ -1410,6 +1425,7 @@
         backToPosts: 'Kembali ke artikel',
         postCategories: 'Kategori artikel',
         location: 'Lokasi',
+        map: 'Peta',
         sendMessage: 'Kirim Pesan',
         msgTitle: 'Kirim Pesan',
         msgLead: 'Pesan akan diteruskan ke WhatsApp saya.',
@@ -1444,6 +1460,7 @@
         backToPosts: 'Back to articles',
         postCategories: 'Article categories',
         location: 'Location',
+        map: 'Map',
         sendMessage: 'Send Message',
         msgTitle: 'Send a Message',
         msgLead: 'Your message will be forwarded to my WhatsApp.',
@@ -1592,7 +1609,8 @@
 
     const NAV_POSITIONS = ['top', 'bottom', 'left', 'right'];
     const phoneScreen = window.matchMedia('(max-width: 640px)');
-    phoneScreen.addEventListener('change', () => applyNav());
+    const compactScreen = window.matchMedia('(max-width: 1024px)'); // phone + tablet
+    [phoneScreen, compactScreen].forEach((m) => m.addEventListener('change', () => applyNav()));
 
     // Icons chosen in the admin live in nav.icons[slug]; these are the defaults
     // (keep in sync with admin.html).
@@ -1613,11 +1631,11 @@
       navEl.style.backgroundColor = state.nav.bgColor || '#ffffff';
       navEl.style.color = state.nav.textColor || '#1e293b';
 
-      // Position: top / bottom / left / right. Phones have no room for a side panel → bottom bar.
+      // Position: top / bottom / left / right. Phones and tablets always get the panel on
+      // the left; on a phone there is only room for icons.
       const wanted = NAV_POSITIONS.includes(state.nav.position) ? state.nav.position : 'top';
-      const side = wanted === 'left' || wanted === 'right';
-      const position = side && phoneScreen.matches ? 'bottom' : wanted;
-      const iconOnly = wanted !== 'top' && state.nav.iconOnly !== false;
+      const position = compactScreen.matches ? 'left' : wanted;
+      const iconOnly = phoneScreen.matches || (position !== 'top' && state.nav.iconOnly !== false);
       document.body.dataset.nav = position;
       document.body.toggleAttribute('data-nav-icons', iconOnly);
 
@@ -1645,7 +1663,7 @@
           .split(/([^A-Za-z0-9\s]+)/)
           .filter(Boolean)
           .map((t) => `<span class="${/^[A-Za-z0-9\s]+$/.test(t) ? 'tok-id' : 'tok-op'}" aria-hidden="true">${escapeHtml(t)}</span>`)
-          .join('') + '<span class="tok-caret" aria-hidden="true"></span>';
+          .join('');
 
       const linksWrap = document.getElementById('nav-links');
       linksWrap.innerHTML = '';
@@ -1696,12 +1714,14 @@
       const card = document.getElementById('mini-card');
       card.style.width = `${page.width || 600}px`;
       document.documentElement.style.setProperty('--card-w', card.style.width); // a side nav sits next to the card
-      card.style.height = `${page.height || 550}px`;
-      card.style.setProperty('--card-h', card.style.height);
+      document.documentElement.style.setProperty('--card-h', `${page.height || 550}px`);
       document.getElementById('card-w').value = page.width || 600;
       document.getElementById('card-h').value = page.height || 550;
 
       card.innerHTML = '';
+      const body = document.createElement('div'); // scaled as a whole by fitPage()
+      body.className = 'page-body';
+      card.appendChild(body);
 
       page.blocks.forEach((block, index) => {
         const wrapper = document.createElement('div');
@@ -1784,7 +1804,7 @@
           });
         }
 
-        card.appendChild(wrapper);
+        body.appendChild(wrapper);
       });
 
       // Phone: keep the chosen category visible in the swipeable row
@@ -1793,7 +1813,27 @@
       if (activeTab) tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2;
 
       startTerminals(card, page);
+      fitPage();
+      if (!state.editMode) card.scrollTop = 0;
+      card.querySelectorAll('img').forEach((img) => img.addEventListener('load', fitPage));
     }
+
+    // Scale the content down until the page fits the card without scrolling.
+    // The blog is the exception: it keeps its size and scrolls inside the card.
+    const MIN_SCALE = 0.5;
+    function fitPage() {
+      const card = document.getElementById('mini-card');
+      const body = card.querySelector('.page-body');
+      if (!body) return;
+      body.style.zoom = '';
+      const page = state.pages[state.currentSlug] || state.pages['home'];
+      if (state.editMode || page.blocks.some((b) => b.type === 'blog_feed')) return;
+      for (let scale = 0.98; card.scrollHeight > card.clientHeight && scale >= MIN_SCALE; scale -= 0.02) {
+        body.style.zoom = scale.toFixed(2);
+      }
+    }
+    new ResizeObserver(fitPage).observe(document.getElementById('mini-card'));
+    if (document.fonts) document.fonts.ready.then(fitPage);
 
     // ---------------- Terminal block ----------------
     // Each renderPage bumps termGen, so loops from a previous render stop by themselves.
@@ -2326,9 +2366,18 @@
         const websiteHtml = /^https?:\/\//i.test(website)
           ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener">${escapeHtml(website.replace(/^https?:\/\//i, ''))}</a>`
           : escapeHtml(website);
+        const address = 'Jl. Al Hidayah II, Cibubur, Jakarta Timur';
+        const mapPin = '-6.354646,106.8905302'; // the street on Google Maps; centre of the embedded map
         return `
           <h2 class="sec-title" data-field="heading">${escapeHtml(d.heading || 'Kontak')}</h2>
           <p class="sec-body" data-field="desc">${escapeHtml(d.desc || '')}</p>
+          <a class="contact-map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}" target="_blank" rel="noopener">
+            <span class="contact-map-view">
+              <iframe src="https://www.google.com/maps?q=${mapPin}&z=16&hl=${state.lang}&output=embed" title="${escapeHtml(t('map'))}: ${escapeHtml(address)}" tabindex="-1" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <i class="fa-solid fa-location-dot contact-map-pin" aria-hidden="true"></i>
+            </span>
+            ${escapeHtml(address)}
+          </a>
           <div class="contact-grid">
             <div class="contact-row"><span>Email</span><strong>${escapeHtml(state.profile.email || d.email || '')}</strong></div>
             <div class="contact-row"><span>Website</span><strong>${websiteHtml}</strong></div>
@@ -2400,9 +2449,7 @@
     document.getElementById('card-h').addEventListener('input', (e) => {
       const page = state.pages[state.currentSlug];
       page.height = Number(e.target.value) || 550;
-      const card = document.getElementById('mini-card');
-      card.style.height = `${page.height}px`;
-      card.style.setProperty('--card-h', card.style.height);
+      document.documentElement.style.setProperty('--card-h', `${page.height}px`);
     });
 
     document.getElementById('save-layout-btn').addEventListener('click', async () => {
