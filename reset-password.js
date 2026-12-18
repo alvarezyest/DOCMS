@@ -1,6 +1,4 @@
-// Set or reset the admin password from the server's terminal:
-//   node reset-password.js
-// Every existing login session is ended.
+// # Reset password admin
 const readline = require('node:readline');
 const auth = require('./auth');
 
@@ -16,7 +14,7 @@ function askHidden(question) {
       process.stdout.write('\n');
       resolve(answer);
     });
-    muted = true; // hide what is typed after the prompt is shown
+    muted = true;
   });
 }
 

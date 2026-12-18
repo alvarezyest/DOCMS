@@ -1,7 +1,4 @@
-# Deploy DOCMS lewat cPanel Git Version Control.
-# Repo di-clone ke ~/repositories/DOCMS, aplikasi berjalan di ~/docms
-# (Application root "docms" di Setup Node.js App).
-# data/ dan isi public/uploads/ di server tidak pernah ditimpa atau dihapus.
+# Deploy cPanel
 ---
 deployment:
   tasks:

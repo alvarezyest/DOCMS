@@ -1,10 +1,7 @@
-// English versions of the original site content. db.js copies these into the database once
-// (as `i18n.en` overlays); after that, English text is edited on the site itself (edit mode
-// with EN selected) or in the admin, not here.
+// # Konten English
 const para = (...p) => p.join('\n\n');
 
 module.exports = {
-  // Keyed by block id. Only the fields that differ from Indonesian; array items merge by index.
   blocks: {
     'blk-home-1': {
       greeting: "Hi, I'm",
@@ -47,7 +44,6 @@ module.exports = {
       "Doni Ramdhani's minimalist portfolio. Specialist in full-stack web development, mobile, desktop utilities, and lightweight system architecture."
   },
 
-  // Keyed by post slug
   posts: {
     'cms-nodejs-native-sqlite': {
       title: 'Building a Dependency-Free CMS with Native Node.js & SQLite',

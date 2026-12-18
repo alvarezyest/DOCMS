@@ -53,12 +53,11 @@ db.exec(`
   );
 `);
 
-// Migration: posts.category (added after the first release)
+// # Migrasi kolom
 const postColumns = db.prepare('PRAGMA table_info(posts)').all().map((c) => c.name);
 if (!postColumns.includes('category')) {
   db.exec("ALTER TABLE posts ADD COLUMN category TEXT NOT NULL DEFAULT 'Umum'");
 }
-// Migration: posts.i18n — translations as JSON, e.g. {"en":{"title":"…","excerpt":"…","content":"…"}}
 if (!postColumns.includes('i18n')) {
   db.exec("ALTER TABLE posts ADD COLUMN i18n TEXT NOT NULL DEFAULT '{}'");
 }
@@ -367,11 +366,7 @@ function seedDatabase() {
 
 seedDatabase();
 
-/**
- * One-time migration: add the English translations from content-en.js as `i18n.en` overlays.
- * Runs once (flag in settings), so English text edited later is never overwritten, and only
- * fills blocks/posts that do not have an English version yet.
- */
+// # Migrasi English, sekali saja
 function migrateEnglishContent() {
   const FLAG = 'migration_i18n_en_v1';
   if (db.prepare('SELECT 1 FROM settings WHERE key = ?').get(FLAG)) return;

@@ -1,4 +1,4 @@
-// Admin login: one password, sessions in SQLite, zero external dependencies.
+// # Login admin
 const crypto = require('node:crypto');
 const { db } = require('./db');
 
@@ -11,15 +11,15 @@ db.exec(`
 `);
 
 const COOKIE_NAME = 'cms_session';
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_FAILED_LOGINS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000; // 15 menit
+const LOCKOUT_MS = 15 * 60 * 1000;
 const SCRYPT = { N: 16384, r: 8, p: 1 };
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-// ---------- Password ----------
+// # Password
 function getPasswordRecord() {
   const row = db.prepare("SELECT value FROM settings WHERE key = 'admin_auth'").get();
   return row ? JSON.parse(row.value) : null;
@@ -37,7 +37,6 @@ function validatePassword(password) {
   return null;
 }
 
-/** Store a new password hash and log out every existing session. */
 function setPassword(password) {
   const salt = crypto.randomBytes(16);
   const hash = crypto.scryptSync(password, salt, 64, SCRYPT);
@@ -56,7 +55,7 @@ function verifyPassword(password) {
   return crypto.timingSafeEqual(actual, expected);
 }
 
-// ---------- Sessions (only the token's hash is stored) ----------
+// # Sesi
 function parseCookies(req) {
   const out = {};
   for (const part of String(req.headers.cookie || '').split(';')) {
@@ -111,8 +110,8 @@ function clearCookie(req) {
     .join('; ');
 }
 
-// ---------- Brute-force protection (in memory, per client IP) ----------
-const failedLogins = new Map(); // ip -> { count, lockedUntil }
+// # Batas login
+const failedLogins = new Map();
 
 function isLoopback(ip) {
   return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
@@ -120,15 +119,13 @@ function isLoopback(ip) {
 
 function clientIp(req) {
   const direct = req.socket.remoteAddress || 'unknown';
-  // Behind a reverse proxy on the same machine every request comes from loopback;
-  // then use the address the proxy forwards.
+  // # IP dari proxy
   if (isLoopback(direct) && req.headers['x-forwarded-for']) {
     return String(req.headers['x-forwarded-for']).split(',')[0].trim();
   }
   return direct;
 }
 
-/** Minutes left on a lockout, or 0 when this IP may try to log in. */
 function lockoutMinutes(req) {
   const entry = failedLogins.get(clientIp(req));
   if (!entry || entry.lockedUntil <= Date.now()) return 0;
@@ -150,10 +147,7 @@ function clearFailedLogins(req) {
   failedLogins.delete(clientIp(req));
 }
 
-/**
- * The very first password may only be created from this machine itself, so a server that
- * goes online before a password exists cannot be claimed by someone else.
- */
+// # Setup hanya dari localhost
 function canSetupFromHere(req) {
   return (
     !hasPassword() &&
@@ -163,10 +157,10 @@ function canSetupFromHere(req) {
   );
 }
 
-/** Reject cross-site writes: a browser always sends Origin on POST/PUT/DELETE. */
+// # Tolak lintas situs
 function sameOrigin(req) {
   const origin = req.headers.origin;
-  if (!origin) return true; // non-browser clients (curl) — still need the cookie
+  if (!origin) return true;
   try {
     return new URL(origin).host === req.headers.host;
   } catch {

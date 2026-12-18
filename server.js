@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { db, uploadDir } = require('./db');
 const auth = require('./auth');
 
-// API routes anyone may call without logging in. Everything else under /api/ needs a session.
+// # API publik
 const PUBLIC_API = new Set([
   'GET /api/bootstrap',
   'POST /api/track',
@@ -15,7 +15,6 @@ const PUBLIC_API = new Set([
   'POST /api/setup'
 ]);
 
-/** Keep only known translation fields: { en: { title, excerpt, content } } */
 function cleanPostI18n(input) {
   const out = {};
   for (const lang of ['en']) {
@@ -31,10 +30,6 @@ function cleanPostI18n(input) {
   return JSON.stringify(out);
 }
 
-/**
- * Is this a clean site URL served by index.html? /<page-slug> or /blog/<post-slug>.
- * Unknown slugs return false, so they still get a real 404.
- */
 function isSiteRoute(pathname, authed) {
   let parts;
   try {
@@ -52,7 +47,6 @@ function isSiteRoute(pathname, authed) {
   return false;
 }
 
-/** Old links (/?page=about, /?page=blog&post=x) → their clean URL, keeping other params. */
 function legacyRedirect(parsedUrl) {
   const q = new URLSearchParams(parsedUrl.searchParams);
   const page = q.get('page');
@@ -72,6 +66,22 @@ function legacyRedirect(parsedUrl) {
 function redirect(res, location) {
   res.writeHead(302, { Location: location, 'Cache-Control': 'no-store' });
   res.end();
+}
+
+// # Tema
+const THEMES = { glass: '#5fd8d2', dark: '#071a1d', white: '#f4f5f7' };
+
+function getTheme() {
+  const { name } = getSetting('theme_config');
+  return Object.hasOwn(THEMES, name) ? name : 'glass';
+}
+
+function renderSite(filePath) {
+  const theme = getTheme();
+  return fs
+    .readFileSync(filePath, 'utf8')
+    .replace('<html lang="id">', `<html lang="id" data-theme="${theme}">`)
+    .replace('<meta name="theme-color" content="#5fd8d2">', `<meta name="theme-color" content="${THEMES[theme]}">`);
 }
 
 const PORT = process.env.PORT || 3000;
@@ -139,7 +149,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const authed = auth.isAuthenticated(req);
 
-    // --- AUTH ---
+    // # Auth
     if (pathname.startsWith('/api/')) {
       if (method !== 'GET' && !auth.sameOrigin(req)) {
         return sendJson(res, 403, { error: 'Permintaan lintas situs ditolak' });
@@ -190,9 +200,9 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // --- API ROUTES ---
+    // # API
 
-    // 1. Bootstrap seluruh data frontend & editor
+    // # Data situs
     if (method === 'GET' && pathname === '/api/bootstrap') {
       const pagesRows = db.prepare('SELECT * FROM pages').all();
       const pages = {};
@@ -206,7 +216,6 @@ const server = http.createServer(async (req, res) => {
           updated_at: row.updated_at
         };
       }
-      // Drafts are only visible to a logged-in admin
       const posts = db
         .prepare(`SELECT * FROM posts ${authed ? '' : "WHERE status = 'published'"} ORDER BY id DESC`)
         .all()
@@ -216,10 +225,10 @@ const server = http.createServer(async (req, res) => {
       const nav = getSetting('nav_config');
       const seo = getSetting('seo_config');
 
-      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo });
+      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo, theme: getTheme() });
     }
 
-    // 2. Simpan Layout & Ukuran Mini Card Halaman (dari Mode Edit WYSIWYG)
+    // # Halaman
     if (method === 'PUT' && pathname.startsWith('/api/pages/')) {
       const slug = decodeURIComponent(pathname.replace('/api/pages/', ''));
       const body = await readJsonBody(req);
@@ -238,7 +247,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, slug, width, height, updated_at: now });
     }
 
-    // 3. CRUD Posts (Blog)
+    // # Artikel
     if (method === 'POST' && pathname === '/api/posts') {
       const body = await readJsonBody(req);
       const title = String(body.title || '').trim();
@@ -289,7 +298,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // 4. Update Menu & Kustomisasi Panel Navigasi
+    // # Menu
     if (method === 'PUT' && pathname === '/api/menu') {
       const body = await readJsonBody(req);
       if (body.nav) {
@@ -308,7 +317,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // 5. Update SEO
+    // # SEO
     if (method === 'PUT' && pathname === '/api/seo') {
       const body = await readJsonBody(req);
       const currentSeo = getSetting('seo_config');
@@ -316,7 +325,15 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // 6. Update User Profile
+    // # Tema
+    if (method === 'PUT' && pathname === '/api/theme') {
+      const { theme } = await readJsonBody(req);
+      if (!Object.hasOwn(THEMES, theme)) return sendJson(res, 400, { error: 'Tema tidak dikenal' });
+      setSetting('theme_config', { name: theme });
+      return sendJson(res, 200, { ok: true, theme });
+    }
+
+    // # Profil
     if (method === 'PUT' && pathname === '/api/profile') {
       const body = await readJsonBody(req);
       const currentProfile = getSetting('profile_config');
@@ -324,7 +341,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    // 7. Upload Foto Profil / Logo (Base64 JSON Native)
+    // # Unggah gambar
     if (method === 'POST' && pathname === '/api/upload') {
       const body = await readJsonBody(req);
       const dataUrl = String(body.dataUrl || '');
@@ -340,7 +357,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, url: `/uploads/${filename}` });
     }
 
-    // 8. Analytics Tracking & Statistik
+    // # Statistik
     if (method === 'POST' && pathname === '/api/track') {
       const body = await readJsonBody(req);
       db.prepare(
@@ -385,7 +402,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { totalViews, todayViews, topPages, daily, recent });
     }
 
-    // --- STATIC FILE SERVING ---
+    // # File statis
     let filePath;
     if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
       if (!authed) return redirect(res, '/login');
@@ -413,11 +430,15 @@ const server = http.createServer(async (req, res) => {
 
     const isFile = fs.existsSync(filePath) && fs.statSync(filePath).isFile();
     if (!isFile && (method === 'GET' || method === 'HEAD') && isSiteRoute(pathname, authed)) {
-      filePath = path.join(PUBLIC_DIR, 'index.html'); // the page itself renders the route
+      filePath = path.join(PUBLIC_DIR, 'index.html');
     }
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath).toLowerCase();
+      if (filePath === path.join(PUBLIC_DIR, 'index.html')) {
+        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext], 'Cache-Control': 'no-cache' });
+        return res.end(renderSite(filePath));
+      }
       res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
       return fs.createReadStream(filePath).pipe(res);
     }
