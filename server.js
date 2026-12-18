@@ -4,6 +4,11 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { db, uploadDir } = require('./db');
 const auth = require('./auth');
+const { setSecurityHeaders, htmlPolicy, isWebp } = require('./security');
+
+const MAX_JSON_BYTES = 1024 * 1024;
+const MAX_PUBLIC_BYTES = 8 * 1024;
+const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
 
 // # API publik
 const PUBLIC_API = new Set([
@@ -76,10 +81,11 @@ function getTheme() {
   return Object.hasOwn(THEMES, name) ? name : 'glass';
 }
 
-function renderSite(filePath) {
+function renderHtml(filePath) {
   const theme = getTheme();
   return fs
     .readFileSync(filePath, 'utf8')
+    .replace(/\r\n/g, '\n')
     .replace('<html lang="id">', `<html lang="id" data-theme="${theme}">`)
     .replace('<meta name="theme-color" content="#5fd8d2">', `<meta name="theme-color" content="${THEMES[theme]}">`);
 }
@@ -97,6 +103,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.gif': 'image/gif',
   '.ico': 'image/x-icon'
 };
 
@@ -109,29 +116,46 @@ function sendJson(res, status, data) {
   res.end(payload);
 }
 
-function readJsonBody(req) {
+function httpError(status, message) {
+  return Object.assign(new Error(message), { status });
+}
+
+function readBody(req, limit) {
   return new Promise((resolve, reject) => {
-    let body = '';
+    const chunks = [];
+    let size = 0;
+    const tooLarge = () => reject(httpError(413, 'Ukuran data terlalu besar'));
+    if (Number(req.headers['content-length']) > limit) return tooLarge();
     req.on('data', (chunk) => {
-      body += chunk;
-      if (body.length > 8 * 1024 * 1024) {
-        reject(new Error('Payload terlalu besar'));
+      size += chunk.length;
+      if (size > limit) {
+        chunks.length = 0;
+        return tooLarge();
       }
+      chunks.push(chunk);
     });
-    req.on('end', () => {
-      try {
-        resolve(body ? JSON.parse(body) : {});
-      } catch (err) {
-        reject(new Error('Format JSON tidak valid'));
-      }
-    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+async function readJsonBody(req, limit = MAX_JSON_BYTES) {
+  const text = (await readBody(req, limit)).toString('utf8');
+  try {
+    const data = text ? JSON.parse(text) : {};
+    if (data && typeof data === 'object') return data;
+  } catch {}
+  throw httpError(400, 'Format JSON tidak valid');
 }
 
 function getSetting(key, fallback = {}) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
   return row ? JSON.parse(row.value) : fallback;
+}
+
+// # Dipakai situs publik
+function isImageInUse(url) {
+  return getSetting('profile_config').avatar === url || getSetting('nav_config').logoUrl === url;
 }
 
 function setSetting(key, value) {
@@ -142,11 +166,13 @@ function setSetting(key, value) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsedUrl = new URL(req.url, `http://${req.headers.host}`);
-  const pathname = parsedUrl.pathname;
-  const method = req.method;
-
   try {
+    setSecurityHeaders(res, auth.isHttps(req));
+    const url = `http://localhost${req.url}`;
+    if (!URL.canParse(url)) return sendJson(res, 400, { error: 'Alamat tidak valid' });
+    const parsedUrl = new URL(url);
+    const pathname = parsedUrl.pathname;
+    const method = req.method;
     const authed = auth.isAuthenticated(req);
 
     // # Auth
@@ -173,7 +199,7 @@ const server = http.createServer(async (req, res) => {
       if (!auth.canSetupFromHere(req)) {
         return sendJson(res, 403, { error: 'Password pertama hanya bisa dibuat dari komputer server (localhost)' });
       }
-      const body = await readJsonBody(req);
+      const body = await readJsonBody(req, MAX_PUBLIC_BYTES);
       const problem = auth.validatePassword(body.password);
       if (problem) return sendJson(res, 400, { error: problem });
       auth.setPassword(body.password);
@@ -182,9 +208,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === 'POST' && pathname === '/api/login') {
+      const body = await readJsonBody(req, MAX_PUBLIC_BYTES);
       const wait = auth.lockoutMinutes(req);
-      if (wait) return sendJson(res, 429, { error: `Terlalu banyak percobaan. Coba lagi dalam ${wait} menit.` });
-      const body = await readJsonBody(req);
+      if (wait) {
+        res.setHeader('Retry-After', wait * 60);
+        return sendJson(res, 429, { error: `Terlalu banyak percobaan. Coba lagi dalam ${wait} menit.` });
+      }
       if (!auth.verifyPassword(body.password)) {
         auth.recordFailedLogin(req);
         return sendJson(res, 401, { error: 'Password salah' });
@@ -343,29 +372,22 @@ const server = http.createServer(async (req, res) => {
 
     // # Unggah gambar
     if (method === 'POST' && pathname === '/api/upload') {
-      const body = await readJsonBody(req);
-      const dataUrl = String(body.dataUrl || '');
-      const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,(.+)$/);
-      if (!match) {
-        return sendJson(res, 400, { error: 'Format gambar tidak didukung (gunakan PNG/JPG/WEBP/SVG)' });
-      }
-      const ext = match[1] === 'svg+xml' ? 'svg' : match[1] === 'jpeg' ? 'jpg' : match[1];
-      const filename = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`;
-      const buffer = Buffer.from(match[2], 'base64');
-      fs.writeFileSync(path.join(uploadDir, filename), buffer);
-
+      const image = await readBody(req, MAX_UPLOAD_BYTES);
+      if (!isWebp(image)) return sendJson(res, 400, { error: 'Gambar harus berformat WebP' });
+      const filename = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}.webp`;
+      fs.writeFileSync(path.join(uploadDir, filename), image, { flag: 'wx' });
       return sendJson(res, 200, { ok: true, url: `/uploads/${filename}` });
     }
 
     // # Statistik
     if (method === 'POST' && pathname === '/api/track') {
-      const body = await readJsonBody(req);
+      const body = await readJsonBody(req, MAX_PUBLIC_BYTES);
       db.prepare(
         'INSERT INTO analytics (path, referrer, user_agent, created_at) VALUES (?, ?, ?, ?)'
       ).run(
-        String(body.path || '/'),
-        String(req.headers.referer || 'direct'),
-        String(req.headers['user-agent'] || 'unknown'),
+        String(body.path || '/').slice(0, 200),
+        String(req.headers.referer || 'direct').slice(0, 300),
+        String(req.headers['user-agent'] || 'unknown').slice(0, 300),
         new Date().toISOString()
       );
       return sendJson(res, 200, { ok: true });
@@ -402,11 +424,23 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { totalViews, todayViews, topPages, daily, recent });
     }
 
+    // # Gambar unggahan
+    if (['GET', 'HEAD'].includes(method) && pathname.startsWith('/uploads/')) {
+      const name = pathname.slice('/uploads/'.length);
+      const file = path.join(uploadDir, name);
+      const allowed = /^[\w-]+\.(webp|png|jpe?g|gif|svg)$/i.test(name) && (authed || isImageInUse(pathname));
+      if (!allowed || !fs.existsSync(file)) return sendJson(res, 404, { error: 'Gambar tidak ditemukan' });
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[path.extname(name).toLowerCase()],
+        'Cache-Control': 'private, max-age=3600'
+      });
+      return fs.createReadStream(file).pipe(res);
+    }
+
     // # File statis
     let filePath;
     if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
       if (!authed) return redirect(res, '/login');
-      res.setHeader('Cache-Control', 'no-store');
       filePath = path.join(PUBLIC_DIR, 'admin.html');
     } else if (pathname === '/login' || pathname === '/login.html') {
       if (authed) return redirect(res, '/admin');
@@ -423,7 +457,7 @@ const server = http.createServer(async (req, res) => {
       filePath = path.join(PUBLIC_DIR, safePath);
     }
 
-    if (!filePath.startsWith(PUBLIC_DIR)) {
+    if (!filePath.startsWith(PUBLIC_DIR + path.sep)) {
       res.writeHead(403);
       return res.end('Forbidden');
     }
@@ -435,9 +469,16 @@ const server = http.createServer(async (req, res) => {
 
     if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath).toLowerCase();
-      if (filePath === path.join(PUBLIC_DIR, 'index.html')) {
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext], 'Cache-Control': 'no-cache' });
-        return res.end(renderSite(filePath));
+      if (ext === '.html') {
+        const isAdminPage = filePath === path.join(PUBLIC_DIR, 'admin.html');
+        if (isAdminPage && !authed) return redirect(res, '/login');
+        const html = renderHtml(filePath);
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext],
+          'Content-Security-Policy': htmlPolicy(html),
+          'Cache-Control': isAdminPage ? 'no-store' : 'no-cache'
+        });
+        return res.end(html);
       }
       res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
       return fs.createReadStream(filePath).pipe(res);
@@ -446,8 +487,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
   } catch (err) {
-    console.error(err);
-    sendJson(res, 500, { error: err.message || 'Internal Server Error' });
+    if (!err.status) console.error(err);
+    if (res.headersSent) return res.destroy();
+    if (err.status === 413) res.setHeader('Connection', 'close');
+    sendJson(res, err.status || 500, { error: err.status ? err.message : 'Terjadi kesalahan di server' });
   }
 });
 

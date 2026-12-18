@@ -12,7 +12,7 @@ DOCMS memakai modul bawaan `node:sqlite`, jadi butuh **Node.js 22.13 atau lebih 
 ## 2. Upload file
 Pilih salah satu:
 
-- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path `/home/USERNAME/repositories/DOCMS`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub. Lalu buka **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**. File [.cpanel.yml](.cpanel.yml) menyalin kode ke `/home/USERNAME/docms` tanpa menyentuh `data/` dan `public/uploads/`, lalu restart aplikasi.
+- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path `/home/USERNAME/repositories/DOCMS`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub. Lalu buka **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**. File [.cpanel.yml](.cpanel.yml) menyalin kode ke `/home/USERNAME/docms` tanpa menyentuh `data/`, lalu restart aplikasi.
 - **File Manager:** buat zip proyek **tanpa folder `data/`**, upload ke `/home/USERNAME/docms`, lalu Extract.
 
 Taruh di luar `public_html`. Node yang melayani semua file, termasuk folder `public/`.
@@ -54,7 +54,7 @@ cPanel → **SSL/TLS Status** → Run AutoSSL. Aktifkan juga **Force HTTPS Redir
 - Kalau Application root bukan `docms`, ubah `DEPLOYPATH` di [.cpanel.yml](.cpanel.yml).
 
 ## 7. Backup
-Yang perlu di-backup: **`data/`** (database) dan **`public/uploads/`** (gambar). Keduanya tidak ada di repo Git.
+Yang perlu di-backup: **`data/`** (database dan gambar di `data/uploads/`). Folder ini tidak ada di repo Git.
 
 ## Pengecekan setelah online
 1. **Kunci login.** Passenger kadang tidak meneruskan IP asli pengunjung, sehingga semua orang terbaca sebagai satu IP. Akibatnya 5 kali salah password oleh siapa pun mengunci login untuk semua orang selama 15 menit. Cek: salah password 5 kali dari HP (data seluler), lalu coba login dari laptop. Bila laptop ikut terkunci, `auth.js` perlu disesuaikan.

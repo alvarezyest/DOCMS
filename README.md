@@ -23,6 +23,11 @@ node server.js
 - Sesi berlaku 7 hari. Setelah 5 kali salah password, login dari alamat IP yang sama dikunci 15 menit.
 - Tombol **Mode Edit Halaman** di website hanya muncul untuk admin yang sudah login.
 
+## Keamanan
+- Gambar (PNG, JPG, WebP, maksimal 2 MB) diubah ke WebP di browser, lalu isinya diperiksa lagi di server.
+- Gambar disimpan di `data/uploads/`. Publik hanya bisa membuka foto profil dan logo yang sedang dipakai.
+- Header keamanan (CSP, HSTS di HTTPS, dan lainnya) diatur di `security.js`.
+
 API yang terbuka tanpa login hanya: membaca isi situs (`GET /api/bootstrap`) dan mencatat kunjungan (`POST /api/track`). Pesan dari halaman Contact langsung diteruskan ke WhatsApp dan tidak disimpan di server.
 
 > Saat dipasang online, jalankan di balik HTTPS (misalnya Nginx/Caddy). Cookie sesi otomatis diberi flag `Secure` bila proxy mengirim `X-Forwarded-Proto: https`.

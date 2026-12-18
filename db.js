@@ -3,10 +3,23 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
 const dataDir = path.join(__dirname, 'data');
-const uploadDir = path.join(__dirname, 'public', 'uploads');
+const uploadDir = path.join(dataDir, 'uploads');
+const oldUploadDir = path.join(__dirname, 'public', 'uploads');
 
-fs.mkdirSync(dataDir, { recursive: true });
 fs.mkdirSync(uploadDir, { recursive: true });
+
+// # Pindahkan gambar lama dari folder publik
+if (fs.existsSync(oldUploadDir)) {
+  for (const name of fs.readdirSync(oldUploadDir)) {
+    const target = path.join(uploadDir, name);
+    if (name.startsWith('.') || fs.existsSync(target)) continue;
+    try {
+      fs.renameSync(path.join(oldUploadDir, name), target);
+    } catch (err) {
+      console.error(`Gagal memindahkan ${name}: ${err.message}`);
+    }
+  }
+}
 
 const db = new DatabaseSync(path.join(dataDir, 'cms.sqlite'));
 

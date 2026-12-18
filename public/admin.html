@@ -585,7 +585,7 @@
             </div>
           </details>
           <div style="margin-top:14px;">
-            <button class="btn btn-dark" onclick="createPost()">Publikasikan Artikel</button>
+            <button class="btn btn-dark" data-action="createPost">Publikasikan Artikel</button>
           </div>
         </div>
 
@@ -637,8 +637,8 @@
               <input type="text" id="nav-logo-text" placeholder="DO/NI">
             </div>
             <div class="form-group">
-              <label>Upload Gambar Logo (Opsional)</label>
-              <input type="file" accept="image/*" onchange="uploadLogo(this)">
+              <label>Upload Gambar Logo (opsional, maks. 2 MB)</label>
+              <input type="file" accept="image/png,image/jpeg,image/webp" data-upload="uploadLogo">
               <input type="hidden" id="nav-logo-url">
             </div>
           </div>
@@ -649,7 +649,7 @@
           </div>
 
           <div style="margin-top:16px;">
-            <button class="btn btn-dark" onclick="saveMenuConfig()">Simpan Pengaturan Menu</button>
+            <button class="btn btn-dark" data-action="saveMenuConfig">Simpan Pengaturan Menu</button>
           </div>
         </div>
       </section>
@@ -682,7 +682,7 @@
             </label>
           </fieldset>
           <div style="margin-top:16px;">
-            <button class="btn btn-dark" onclick="saveTheme()">Simpan Tema</button>
+            <button class="btn btn-dark" data-action="saveTheme">Simpan Tema</button>
           </div>
         </div>
       </section>
@@ -715,7 +715,7 @@
             </div>
           </div>
           <div style="margin-top:16px;">
-            <button class="btn btn-dark" onclick="saveSeo()">Simpan SEO</button>
+            <button class="btn btn-dark" data-action="saveSeo">Simpan SEO</button>
           </div>
         </div>
       </section>
@@ -732,8 +732,8 @@
           <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
             <img id="profile-avatar-preview" src="" alt="Avatar" style="width:68px; height:68px; border-radius:50%; object-fit:cover; border:1px solid #e2e8f0;">
             <div class="form-group">
-              <label>Ganti Foto Profil</label>
-              <input type="file" accept="image/*" onchange="uploadAvatar(this)">
+              <label>Ganti Foto Profil (maks. 2 MB)</label>
+              <input type="file" accept="image/png,image/jpeg,image/webp" data-upload="uploadAvatar">
             </div>
           </div>
           <div class="form-grid">
@@ -763,7 +763,7 @@
             </div>
           </div>
           <div style="margin-top:16px;">
-            <button class="btn btn-dark" onclick="saveProfile()">Simpan Profil</button>
+            <button class="btn btn-dark" data-action="saveProfile">Simpan Profil</button>
           </div>
         </div>
       </section>
@@ -862,7 +862,7 @@
           (p) => `
           <div class="list-row">
             <div>
-              <strong>${p.title}</strong>
+              <strong>${escapeAttr(p.title)}</strong>
               <div style="font-size:0.78rem; color:#64748b; margin-top:3px;">
                 URL: ${p.slug === 'home' ? '/' : '/' + p.slug} • Ukuran Mini Card: <span class="badge">${p.width} × ${p.height} px</span>
               </div>
@@ -881,12 +881,12 @@
           (post) => `
           <div class="list-row">
             <div>
-              <strong>${post.title}</strong>
+              <strong>${escapeAttr(post.title)}</strong>
               <div style="font-size:0.78rem; color:#64748b; margin-top:3px;">
                 ${post.created_at} • ${escapeAttr(post.category || 'Umum')} • <span class="badge">${post.status}</span>
               </div>
             </div>
-            <button class="btn btn-danger" onclick="deletePost(${post.id})">Hapus</button>
+            <button class="btn btn-danger" data-delete-post="${post.id}">Hapus</button>
           </div>
         `
         )
@@ -1094,17 +1094,43 @@
       document.getElementById('prof-bio').value = p.bio || '';
     }
 
+    // # Ubah gambar ke WebP
+    const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
+    const MAX_IMAGE_SIDE = 1200;
+
+    async function toWebp(file) {
+      const bitmap = await createImageBitmap(file).catch(() => {
+        throw new Error('Gambar tidak bisa dibaca. Gunakan PNG, JPG, atau WebP');
+      });
+      const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
+      if (blob?.type !== 'image/webp') throw new Error('Browser ini tidak bisa membuat WebP. Gunakan Chrome, Edge, atau Firefox');
+      return blob;
+    }
+
     // # Unggah gambar
-    function uploadFile(input, onDone) {
+    async function uploadFile(input, onDone) {
       const file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const res = await sendJson('POST', '/api/upload', { dataUrl: reader.result });
-        const { url } = await res.json();
-        if (url) onDone(url);
-      };
-      reader.readAsDataURL(file);
+      try {
+        if (file.size > MAX_UPLOAD_BYTES) throw new Error('Ukuran gambar maksimal 2 MB');
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'image/webp' },
+          body: await toWebp(file)
+        });
+        const { url, error } = await res.json();
+        if (!url) throw new Error(error || 'Gambar gagal diunggah');
+        onDone(url);
+      } catch (err) {
+        showToast(err.message);
+      }
+      input.value = '';
     }
 
     function uploadAvatar(input) {
@@ -1134,6 +1160,19 @@
       });
       showToast('Profil disimpan');
     }
+
+    // # Tombol dan input file
+    const ACTIONS = { createPost, saveMenuConfig, saveTheme, saveSeo, saveProfile };
+    const UPLOADS = { uploadLogo, uploadAvatar };
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action], [data-delete-post]');
+      if (!btn) return;
+      if (btn.dataset.action) ACTIONS[btn.dataset.action]();
+      else deletePost(btn.dataset.deletePost);
+    });
+    document.querySelectorAll('[data-upload]').forEach((input) => {
+      input.addEventListener('change', () => UPLOADS[input.dataset.upload](input));
+    });
 
     loadAll();
   </script>

@@ -3,7 +3,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/docms
-    - /bin/mkdir -p $DEPLOYPATH/data $DEPLOYPATH/public/uploads $DEPLOYPATH/tmp
+    - /bin/mkdir -p $DEPLOYPATH/data $DEPLOYPATH/tmp
     - /bin/cp -f *.js package.json $DEPLOYPATH/
     - /bin/cp -Rf public $DEPLOYPATH/
     - /bin/touch $DEPLOYPATH/tmp/restart.txt

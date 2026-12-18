@@ -8,6 +8,12 @@ db.exec(`
     created_at INTEGER NOT NULL,
     expires_at INTEGER NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS login_attempts (
+    ip TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
 `);
 
 const COOKIE_NAME = 'cms_session';
@@ -60,7 +66,7 @@ function parseCookies(req) {
   const out = {};
   for (const part of String(req.headers.cookie || '').split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0) out[part.slice(0, i).trim()] = part.slice(i + 1).trim();
   }
   return out;
 }
@@ -111,40 +117,35 @@ function clearCookie(req) {
 }
 
 // # Batas login
-const failedLogins = new Map();
-
 function isLoopback(ip) {
   return ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 }
 
 function clientIp(req) {
-  const direct = req.socket.remoteAddress || 'unknown';
+  const direct = req.socket.remoteAddress;
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').pop().trim();
   // # IP dari proxy
-  if (isLoopback(direct) && req.headers['x-forwarded-for']) {
-    return String(req.headers['x-forwarded-for']).split(',')[0].trim();
-  }
-  return direct;
+  if ((!direct || isLoopback(direct)) && forwarded) return forwarded.slice(0, 64);
+  return direct || 'unknown';
 }
 
 function lockoutMinutes(req) {
-  const entry = failedLogins.get(clientIp(req));
-  if (!entry || entry.lockedUntil <= Date.now()) return 0;
-  return Math.ceil((entry.lockedUntil - Date.now()) / 60000);
+  const row = db.prepare('SELECT count, updated_at FROM login_attempts WHERE ip = ?').get(clientIp(req));
+  if (!row || row.count < MAX_FAILED_LOGINS) return 0;
+  return Math.max(0, Math.ceil((row.updated_at + LOCKOUT_MS - Date.now()) / 60000));
 }
 
 function recordFailedLogin(req) {
-  const ip = clientIp(req);
-  const entry = failedLogins.get(ip) || { count: 0, lockedUntil: 0 };
-  entry.count += 1;
-  if (entry.count >= MAX_FAILED_LOGINS) {
-    entry.count = 0;
-    entry.lockedUntil = Date.now() + LOCKOUT_MS;
-  }
-  failedLogins.set(ip, entry);
+  const now = Date.now();
+  db.prepare('DELETE FROM login_attempts WHERE updated_at <= ?').run(now - LOCKOUT_MS);
+  db.prepare(`
+    INSERT INTO login_attempts (ip, count, updated_at) VALUES (?, 1, ?)
+    ON CONFLICT(ip) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at
+  `).run(clientIp(req), now);
 }
 
 function clearFailedLogins(req) {
-  failedLogins.delete(clientIp(req));
+  db.prepare('DELETE FROM login_attempts WHERE ip = ?').run(clientIp(req));
 }
 
 // # Setup hanya dari localhost
@@ -183,5 +184,6 @@ module.exports = {
   recordFailedLogin,
   clearFailedLogins,
   canSetupFromHere,
-  sameOrigin
+  sameOrigin,
+  isHttps
 };
