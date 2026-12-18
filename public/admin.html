@@ -329,10 +329,51 @@
 
     .logout-btn:hover { background: #fef2f2; }
 
+    .list-row { gap: 12px; }
+    .list-row > div { min-width: 0; overflow-wrap: anywhere; }
+    .list-row .btn { flex: none; }
+    .form-group { min-width: 0; }
+    .metric-box { min-width: 0; overflow-wrap: anywhere; }
+    .badge { white-space: nowrap; }
+
+    /* Tablet and phone: the sidebar becomes a sticky bar, brand + actions above the tabs */
     @media (max-width: 820px) {
-      .workspace { grid-template-columns: 1fr; }
-      .floating-sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
-      .metrics-row, .form-grid { grid-template-columns: 1fr; }
+      body { padding: 16px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .floating-sidebar {
+        top: 10px;
+        z-index: 50;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 4px;
+        padding: 10px;
+        border-radius: 18px;
+      }
+      .floating-sidebar::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+      .brand-head { order: 0; padding: 0 8px; margin: 0; border: 0; }
+      .preview-site-link { order: 1; margin-left: auto; }
+      .logout-btn { order: 2; margin: 0; }
+      .menu-btn { order: 4; flex: 1 1 auto; width: auto; justify-content: center; }
+    }
+
+    /* Phone */
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .brand-head small { display: none; }
+      .preview-site-link { padding: 10px 8px; font-size: 0.8rem; }
+      .menu-btn { padding: 11px 4px; font-size: 0.8rem; gap: 0; }
+      .float-card { padding: 18px 16px; border-radius: 18px; }
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+      .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .metric-box { padding: 14px; }
+      .metric-box:last-child { grid-column: 1 / -1; }
+      .chart-bars { gap: 6px; }
+      #pages-list .list-row { flex-direction: column; align-items: stretch; }
+      #pages-list .btn { justify-content: center; }
+      /* iOS zooms the page when a focused field is smaller than 16px */
+      input, textarea, select { font-size: 16px; }
+      .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
     }
   </style>
 </head>
@@ -641,6 +682,7 @@
         document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
         btn.classList.add('active');
         document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+        window.scrollTo(0, 0);
       });
     });
 

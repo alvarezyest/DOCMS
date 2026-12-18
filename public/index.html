@@ -1005,10 +1005,95 @@
 
     .hidden { display: none !important; }
 
+    /* ---- Tablet and phone: the page scrolls, not the card; the nav stays on top ---- */
+    @media (max-width: 1024px) {
+      body { justify-content: flex-start; } /* nav keeps its place between short and long pages */
+      .floating-nav { position: sticky; top: 12px; z-index: 50; }
+
+      /* !important: size comes from inline styles set in the admin */
+      .mini-card {
+        height: auto !important;
+        min-height: var(--card-h, 550px);
+        overflow: visible;
+      }
+
+      .blog-tabs { top: calc(var(--nav-h, 54px) + 28px); }
+
+      /* keep the last content clear of the (taller) edit dock */
+      body:has(.mini-card.edit-active) { padding-bottom: 220px; }
+    }
+
+    /* ---- Phone ---- */
     @media (max-width: 640px) {
-      .highlights-grid, .project-grid { grid-template-columns: 1fr; }
+      body { padding: 12px 12px 84px; gap: 12px; }
+
+      /* Two rows: logo + language, then the menu */
+      .floating-nav {
+        top: 8px;
+        height: auto !important;
+        flex-wrap: wrap;
+        gap: 6px 2px;
+        padding: 8px;
+      }
+      .floating-nav::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+      .nav-links { display: contents; }
+      .nav-brand { order: 0; padding-left: 8px; }
+      .lang-switch { order: 1; margin-left: auto; padding-left: 0; border-left: 0; }
+      .nav-links > button { order: 3; flex: 1 1 auto; padding: 10px 4px; font-size: 0.82rem; }
+      .nav-links .lang-switch button { padding: 9px 11px; }
+
+      .mini-card { min-height: 0; padding: 22px 18px; }
+
       .hero-box { flex-direction: column; align-items: center; text-align: center; }
-      .hero-avatar { width: 140px; height: 186px; align-self: center; }
+      .hero-avatar { width: 128px; height: 170px; align-self: center; }
+
+      .highlights-grid, .project-grid { grid-template-columns: minmax(0, 1fr); }
+      .highlight-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; }
+      .highlight-icon { grid-row: 1 / 3; margin: 0; align-self: center; text-align: center; }
+
+      .work-item { gap: 6px; padding: 10px; }
+      .term { font-size: clamp(0.62rem, 2.85vw, 0.74rem); } /* a skills row fits on one line */
+
+      /* Label and value on one line, bar below */
+      .skill-bars { gap: 12px; }
+      .skill-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; }
+      .skill-bar-label { white-space: normal; }
+      .skill-bar-track { grid-row: 2; grid-column: 1 / -1; }
+
+      /* Categories become a swipeable row above the posts */
+      .blog-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .blog-tabs {
+        position: static;
+        flex-direction: row;
+        gap: 6px;
+        margin: 0 -18px;
+        padding: 0 18px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .blog-tabs::-webkit-scrollbar { display: none; }
+      .blog-tab {
+        width: auto;
+        flex: none;
+        padding: 9px 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .contact-row { gap: 12px; }
+      .contact-row span { flex: none; }
+      .contact-row strong { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+
+      /* iOS zooms the page when a focused field is smaller than 16px */
+      .msg-field input, .msg-field select, .msg-field textarea, .term-input, .dock-input-group input { font-size: 16px; }
+      .msg-close { width: 40px; height: 40px; margin: -6px -8px 0 0; }
+      .msg-dialog form, .msg-done { padding: 20px 18px 18px; }
+      .msg-btn-ghost, .msg-btn-primary { padding: 11px 14px; }
+
+      .wysiwyg-dock { bottom: 10px; width: max-content; max-width: calc(100vw - 24px); justify-content: center; }
+      #edit-tools { justify-content: center; }
+      .edit-active .wysiwyg-block { padding: 34px 10px 10px; }
     }
   </style>
 </head>
@@ -1344,6 +1429,7 @@
       navEl.style.color = state.nav.textColor || '#1e293b';
       navEl.style.height = `${state.nav.height || 54}px`;
       navEl.style.width = `${state.nav.width || 600}px`;
+      document.documentElement.style.setProperty('--nav-h', navEl.style.height);
 
       const logoImg = document.getElementById('nav-logo-img');
       const logoText = document.getElementById('nav-logo-text');
@@ -1400,6 +1486,7 @@
       const card = document.getElementById('mini-card');
       card.style.width = `${page.width || 600}px`;
       card.style.height = `${page.height || 550}px`;
+      card.style.setProperty('--card-h', card.style.height);
       document.getElementById('card-w').value = page.width || 600;
       document.getElementById('card-h').value = page.height || 550;
 
@@ -1488,6 +1575,11 @@
 
         card.appendChild(wrapper);
       });
+
+      // Phone: keep the chosen category visible in the swipeable row
+      const tabs = card.querySelector('.blog-tabs');
+      const activeTab = tabs && tabs.querySelector('[aria-selected="true"]');
+      if (activeTab) tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2;
 
       startTerminals(card, page);
     }
@@ -1682,6 +1774,7 @@
       window.history.pushState({}, '', siteUrl(pageUrl(slug), { edit }));
       applyNav();
       renderPage();
+      window.scrollTo(0, 0); // on phones/tablets the page scrolls, not the card
     }
 
     // ---------------- Blog navigation ----------------
@@ -1727,6 +1820,7 @@
       applyNav();
       renderPage();
       document.getElementById('mini-card').scrollTop = 0;
+      window.scrollTo(0, 0);
     }
 
     document.getElementById('mini-card').addEventListener('click', (e) => {
@@ -2094,7 +2188,9 @@
     document.getElementById('card-h').addEventListener('input', (e) => {
       const page = state.pages[state.currentSlug];
       page.height = Number(e.target.value) || 550;
-      document.getElementById('mini-card').style.height = `${page.height}px`;
+      const card = document.getElementById('mini-card');
+      card.style.height = `${page.height}px`;
+      card.style.setProperty('--card-h', card.style.height);
     });
 
     document.getElementById('save-layout-btn').addEventListener('click', async () => {
