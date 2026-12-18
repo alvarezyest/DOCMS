@@ -1200,18 +1200,18 @@
       body:is([data-nav="left"], [data-nav="right"]) { row-gap: 0; }
     }
 
-    /* ---- Phone: the card fills the screen next to a narrow icon panel ---- */
+    /* ---- Phone: a compact card next to a narrow icon panel, centred on the screen ---- */
     @media (max-width: 640px) {
       body { --stack-gap: 6px; padding: 10px 8px; }
       body:has(.wysiwyg-dock:not([hidden])) { padding-bottom: 72px; }
       body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] { --rail: 54px; }
-      body:is([data-nav="left"], [data-nav="right"]):not(:has(.mini-card.edit-active)) { grid-template-rows: minmax(0, 1fr) auto; }
+      body:is([data-nav="left"], [data-nav="right"]):not(:has(.mini-card.edit-active)) { grid-template-rows: minmax(0, 560px) auto; }
       body:is([data-nav="left"], [data-nav="right"]) .nav-inner { padding-inline: 6px; }
       .nav-links .lang-switch button { padding: 8px; }
       .minimal-footer { padding: 4px 8px; }
 
-      .mini-card { --pad-x: 16px; padding: 20px var(--pad-x); }
-      .wysiwyg-block { margin-bottom: 16px; }
+      .mini-card { --pad-x: 16px; padding: 18px var(--pad-x); }
+      .wysiwyg-block { margin-bottom: 12px; }
 
       .hero-box { gap: 14px; }
       .hero-avatar { width: 88px; }
@@ -1221,24 +1221,30 @@
       .hero-summary, .sec-body { font-size: 0.82rem; line-height: 1.55; }
 
       .highlights-grid, .project-grid { grid-template-columns: minmax(0, 1fr); }
-      .highlights-grid { gap: 8px; }
-      .highlight-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; padding: 9px 12px; }
+      .highlights-grid { gap: 6px; margin-top: 0; }
+      .term-bar { padding: 6px 12px; }
+      .term-body { height: 112px; padding: 8px 12px; }
+      .highlight-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; padding: 6px 12px; }
       .highlight-item small { margin-bottom: 1px; }
       .highlight-icon { grid-row: 1 / 3; margin: 0; align-self: center; text-align: center; }
 
-      .project-grid { gap: 8px; }
-      .project-card { padding: 9px 12px; }
+      .project-grid { gap: 7px; }
+      .project-card { padding: 7px 11px; }
       .project-cat { font-size: 0.64rem; }
       .project-card h4 { margin: 1px 0 3px; font-size: 0.86rem; }
       .project-card p { margin-bottom: 5px; font-size: 0.76rem; line-height: 1.4; }
       .project-stack { padding: 2px 7px; font-size: 0.68rem; }
 
       .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .work-item { gap: 6px; padding: 9px 10px; font-size: 0.74rem; }
+      .work-item { gap: 6px; padding: 7px 10px; font-size: 0.74rem; }
       .term { font-size: clamp(0.5rem, 2.55vw, 0.62rem); } /* a skills row fits on one line */
 
+      .sec-title { margin-bottom: 5px; font-size: 1.02rem; }
+      .work-grid, .skill-bars, .project-grid { margin-top: 6px; }
+
       /* Label and value on one line, bar below */
-      .skill-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; }
+      .skill-bars { gap: 6px; }
+      .skill-bar-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
       .skill-bar-label { white-space: normal; }
       .skill-bar-track { grid-row: 2; grid-column: 1 / -1; height: 6px; }
 
