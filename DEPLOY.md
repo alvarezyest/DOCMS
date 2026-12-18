@@ -12,7 +12,7 @@ DOCMS memakai modul bawaan `node:sqlite`, jadi butuh **Node.js 22.13 atau lebih 
 ## 2. Upload file
 Pilih salah satu:
 
-- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path `/home/USERNAME/repositories/DOCMS`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub. Lalu buka **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**. File [.cpanel.yml](.cpanel.yml) menyalin kode ke `/home/USERNAME/docms` tanpa menyentuh `data/` dan `public/uploads/`, lalu me-restart aplikasi.
+- **Git (lebih mudah untuk update):** cPanel → **Git™ Version Control** → Create → Clone URL `https://github.com/alvarezyest/DOCMS.git`, Repository Path `/home/USERNAME/repositories/DOCMS`. Untuk repo private, pasang SSH key dulu di cPanel dan GitHub. Lalu buka **Manage** → tab **Pull or Deploy** → **Deploy HEAD Commit**. File [.cpanel.yml](.cpanel.yml) menyalin kode ke `/home/USERNAME/docms` tanpa menyentuh `data/` dan `public/uploads/`, lalu restart aplikasi.
 - **File Manager:** buat zip proyek **tanpa folder `data/`**, upload ke `/home/USERNAME/docms`, lalu Extract.
 
 Taruh di luar `public_html`. Node yang melayani semua file, termasuk folder `public/`.
