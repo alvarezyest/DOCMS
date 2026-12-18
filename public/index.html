@@ -81,6 +81,8 @@
       transition: all 0.25s ease;
     }
 
+    .nav-inner { display: contents; } /* a real box only in the side panel */
+
     .nav-brand {
       display: flex;
       align-items: center;
@@ -1060,7 +1062,7 @@
     @media (min-width: 641px) {
       /* Panel and card side by side, centred together; footer under the card */
       body[data-nav="left"], body[data-nav="right"] {
-        --rail: 160px;
+        --rail: 176px;
         display: grid;
         grid-template-columns: var(--rail) minmax(0, var(--card-w, 600px));
         justify-content: center;
@@ -1068,7 +1070,7 @@
         gap: var(--stack-gap) 0;
       }
       body[data-nav="right"] { grid-template-columns: minmax(0, var(--card-w, 600px)) var(--rail); }
-      body[data-nav="left"][data-nav-icons], body[data-nav="right"][data-nav-icons] { --rail: 64px; }
+      body[data-nav="left"][data-nav-icons], body[data-nav="right"][data-nav-icons] { --rail: 72px; }
 
       body[data-nav="left"] :is(.mini-card-stage, .minimal-footer) { grid-column: 2; }
       body[data-nav="right"] :is(.mini-card-stage, .minimal-footer) { grid-column: 1; }
@@ -1081,8 +1083,7 @@
         height: auto;
         flex-direction: column;
         justify-content: flex-start;
-        gap: 12px;
-        padding: 14px 10px;
+        padding: 0;
       }
       body[data-nav="left"] .floating-nav {
         grid-column: 1;
@@ -1103,14 +1104,28 @@
       body[data-nav="left"] .mini-card { border-top-left-radius: 0; border-bottom-left-radius: 0; }
       body[data-nav="right"] .mini-card { border-top-right-radius: 0; border-bottom-right-radius: 0; }
       /* never lower than the menu itself, so both stay the same height */
-      body:is([data-nav="left"], [data-nav="right"]) .mini-card { min-height: max(380px, var(--card-h, 550px)); }
+      body:is([data-nav="left"], [data-nav="right"]) .mini-card { min-height: max(480px, var(--card-h, 550px)); }
 
-      /* On long pages the menu travels along inside the panel */
-      body:is([data-nav="left"], [data-nav="right"]) .nav-links { position: sticky; top: 16px; }
+      /* Logo on top, menu in the middle, language at the bottom. As tall as the panel, but
+         never taller than the screen: on long pages it travels along inside the panel */
+      body:is([data-nav="left"], [data-nav="right"]) .nav-inner {
+        position: sticky;
+        top: 0;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+        max-height: max(480px, 100dvh);
+        padding: 26px 14px;
+      }
 
       body:is([data-nav="left"], [data-nav="right"]) .nav-brand { max-width: 100%; }
       body:is([data-nav="left"], [data-nav="right"]) .nav-brand img { max-width: 100%; object-fit: contain; }
-      body:is([data-nav="left"], [data-nav="right"]) .nav-links { flex-direction: column; width: 100%; gap: 4px; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links { flex: 1 1 auto; flex-direction: column; width: 100%; gap: 8px; }
+      /* equal free space above and below the menu items */
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links > button:first-child { margin-top: auto; }
       body:is([data-nav="left"], [data-nav="right"]):not([data-nav-icons]) .nav-links > button {
         width: 100%;
         justify-content: flex-start;
@@ -1121,10 +1136,10 @@
       body:is([data-nav="left"], [data-nav="right"]) .lang-switch {
         justify-content: center;
         width: 100%;
-        margin: 6px 0 0;
-        padding: 10px 0 0;
+        gap: 6px;
+        margin: auto 0 0;
+        padding: 16px 0 0; /* with the 8px gap: same 24px as below the logo */
         border-left: 0;
-        border-top: 1px solid rgba(15, 23, 42, 0.1);
       }
 
       /* Narrow rail */
@@ -1251,11 +1266,13 @@
 
   <!-- Custom Floating Navigation Panel -->
   <nav class="floating-nav" id="floating-nav">
+    <div class="nav-inner">
     <a href="/" class="nav-brand" id="nav-brand">
       <img id="nav-logo-img" class="hidden" alt="Logo">
       <span id="nav-logo-text"></span>
     </a>
     <div class="nav-links" id="nav-links"></div>
+    </div>
   </nav>
 
   <!-- Mini Card Page Container (Default 600x400px) -->
