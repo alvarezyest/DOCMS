@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="theme-color" content="#5fd8d2">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -12,14 +13,21 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
-      --bg-canvas: #f3f4f6;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-soft: #e2e8f0;
-      --accent: #18181b;
-      --accent-soft: #f1f5f9;
-      --shadow-float: 0 18px 40px -12px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      /* Turquoise glassmorphism: translucent white panes over a turquoise backdrop */
+      --card-bg: rgba(255, 255, 255, 0.5);
+      --tile: rgba(255, 255, 255, 0.4);        /* panes inside the card */
+      --solid: #f3fdfc;                        /* popup: text must not mix with the page behind it */
+      --text-main: #06363a;
+      --text-soft: #17484c;
+      --text-muted: #2c5f63;
+      --text-faint: #43777b;
+      --border-soft: rgba(255, 255, 255, 0.75);
+      --line: rgba(6, 78, 82, 0.14);           /* hairlines between rows */
+      --accent: #0b6e6e;
+      --accent-soft: rgba(11, 110, 110, 0.14);
+      --glass-blur: blur(22px) saturate(150%);
+      --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      --shadow-float: 0 24px 50px -16px rgba(4, 78, 84, 0.35), 0 4px 14px -4px rgba(4, 78, 84, 0.15);
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +36,7 @@
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background-color: #fbfdfc; /* white base */
+      background-color: #9fe5e1;
       color: var(--text-main);
       display: flex;
       flex-direction: column;
@@ -39,8 +47,7 @@
       gap: var(--stack-gap);
     }
 
-    /* Animated pastel backdrop: soft yellow, green and sea-blue light drifting over white.
-       Only transform is animated, so it stays cheap for the GPU. */
+    /* Animated backdrop: turquoise light drifting slowly. Only transform is animated. */
     body::before {
       content: '';
       position: fixed;
@@ -48,13 +55,28 @@
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(40% 40% at 20% 25%, rgba(253, 236, 160, 0.75), transparent 70%),  /* kuning */
-        radial-gradient(38% 38% at 80% 22%, rgba(160, 226, 232, 0.70), transparent 70%),  /* biru laut */
-        radial-gradient(42% 42% at 72% 78%, rgba(184, 238, 204, 0.70), transparent 70%),  /* hijau */
-        radial-gradient(36% 36% at 22% 80%, rgba(176, 216, 246, 0.55), transparent 70%),  /* biru muda */
-        radial-gradient(30% 30% at 50% 50%, rgba(255, 255, 255, 0.90), transparent 70%);  /* putih */
+        radial-gradient(40% 40% at 20% 25%, rgba(64, 224, 208, 0.95), transparent 70%),
+        radial-gradient(38% 38% at 80% 22%, rgba(34, 184, 200, 0.80), transparent 70%),
+        radial-gradient(42% 42% at 72% 78%, rgba(45, 212, 191, 0.90), transparent 70%),
+        radial-gradient(36% 36% at 22% 80%, rgba(20, 160, 180, 0.65), transparent 70%),
+        radial-gradient(30% 30% at 50% 50%, rgba(224, 255, 250, 0.90), transparent 70%);
       filter: blur(40px);
       animation: pastel-drift 26s ease-in-out infinite alternate;
+    }
+
+    /* Sharp glass bubbles, so the blur of the panes in front of them is visible */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      --bubble: rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.14) 65%, rgba(255, 255, 255, 0.42) 99%, transparent;
+      background:
+        radial-gradient(circle 120px at calc(50% - 330px) 20%, var(--bubble)),
+        radial-gradient(circle 90px at calc(50% + 340px) 74%, var(--bubble)),
+        radial-gradient(circle 46px at calc(50% + 400px) 24%, var(--bubble)),
+        radial-gradient(circle 60px at calc(50% - 150px) 94%, var(--bubble));
     }
 
     @keyframes pastel-drift {
@@ -67,16 +89,29 @@
       body::before { animation: none; }
     }
 
+    @media (max-width: 1024px) {
+      body::before { animation: none; }
+      body::after {
+        background:
+          radial-gradient(circle 90px at 8% 12%, var(--bubble)),
+          radial-gradient(circle 70px at 96% 88%, var(--bubble)),
+          radial-gradient(circle 34px at 86% 7%, var(--bubble));
+      }
+    }
+
     /* Floating Custom Navigation Panel */
     .floating-nav {
       width: 600px;
       max-width: 100%;
       height: 54px;
-      background: #ffffff;
+      /* the colour chosen in the admin tints the glass */
+      background: color-mix(in srgb, var(--nav-bg, #ffffff) 38%, transparent);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
       color: #1e293b;
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid var(--border-soft);
       border-radius: 16px;
-      box-shadow: var(--shadow-float);
+      box-shadow: var(--shadow-float), var(--glass-edge);
       padding: 0 20px;
       display: flex;
       align-items: center;
@@ -162,7 +197,7 @@
     .nav-links button:hover,
     .nav-links button.active {
       opacity: 1;
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.6);
       font-weight: 600;
     }
 
@@ -183,14 +218,14 @@
       letter-spacing: 0.02em;
       padding: 5px 7px;
       border-radius: 7px;
-      opacity: 0.5;
+      opacity: 0.7;
     }
 
     .nav-links .lang-switch button:hover { opacity: 0.85; background: transparent; }
 
     .nav-links .lang-switch button[aria-pressed="true"] {
       opacity: 1;
-      background: rgba(15, 23, 42, 0.06);
+      background: rgba(255, 255, 255, 0.6);
     }
 
     /* Mini Card Page Container (Default 600x400px) */
@@ -206,9 +241,11 @@
       height: 550px;
       max-width: 100%;
       background: var(--card-bg);
-      border: 1px solid rgba(226, 232, 240, 0.95);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-soft);
       border-radius: 20px;
-      box-shadow: var(--shadow-float);
+      box-shadow: var(--shadow-float), var(--glass-edge);
       padding: 28px 30px;
       overflow-y: auto;
       transition: width 0.2s ease, height 0.2s ease, outline 0.2s ease;
@@ -334,7 +371,7 @@
     .hero-sub {
       font-size: 0.88rem;
       font-weight: 500;
-      color: #334155;
+      color: var(--text-soft);
       margin: 0 0 8px;
     }
 
@@ -353,7 +390,7 @@
     }
 
     .highlight-item {
-      background: var(--card-bg);
+      background: var(--tile);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 12px;
@@ -420,16 +457,16 @@
     .tag-pill {
       font-size: 0.78rem;
       padding: 5px 11px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--tile);
+      border: 1px solid var(--border-soft);
       border-radius: 999px;
-      color: #334155;
+      color: var(--text-soft);
       font-weight: 500;
     }
 
     /* ---- White bash terminal ---- */
     .term {
-      background: #ffffff;
+      background: var(--tile);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       overflow: hidden;
@@ -443,15 +480,15 @@
       align-items: center;
       gap: 6px;
       padding: 8px 12px;
-      border-bottom: 1px solid var(--border-soft);
-      background: #fafafa;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.3);
     }
 
     .term-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #e2e8f0;
+      background: rgba(11, 110, 110, 0.22);
       transition: background 0.2s ease;
     }
 
@@ -481,9 +518,9 @@
 
     .term-line { white-space: pre-wrap; word-break: break-word; min-height: 1.65em; }
     .term-prompt { color: var(--accent); font-weight: 600; }
-    .term-at { color: #94a3b8; font-weight: 400; }
-    .term-out { color: #475569; }
-    .term-dim { color: #94a3b8; }
+    .term-at { color: var(--text-faint); font-weight: 400; }
+    .term-out { color: var(--text-soft); }
+    .term-dim { color: var(--text-faint); }
     .term-err { color: #b91c1c; }
 
     .term-caret {
@@ -527,7 +564,7 @@
       align-items: center;
       gap: 8px;
       padding: 10px 12px;
-      background: var(--card-bg);
+      background: var(--tile);
       border: 1px solid var(--border-soft);
       border-radius: 10px;
       font-size: 0.8rem;
@@ -562,7 +599,7 @@
     .skill-bar-label {
       font-size: 0.78rem;
       font-weight: 500;
-      color: #334155;
+      color: var(--text-soft);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -598,10 +635,10 @@
     }
 
     .project-card {
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 13px;
-      background: #ffffff;
+      background: var(--tile);
     }
 
     .project-cat {
@@ -627,8 +664,8 @@
     .project-stack {
       font-size: 0.72rem;
       font-weight: 600;
-      color: #0f172a;
-      background: #f1f5f9;
+      color: var(--text-main);
+      background: var(--accent-soft);
       padding: 3px 8px;
       border-radius: 6px;
       display: inline-block;
@@ -670,7 +707,7 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .blog-tab:hover { color: var(--text-main); background: #f8fafc; }
+    .blog-tab:hover { color: var(--text-main); background: var(--tile); }
 
     .blog-tab[aria-selected="true"] {
       background: var(--accent-soft);
@@ -688,7 +725,7 @@
       width: 14px;
       text-align: center;
       font-size: 0.78rem;
-      color: #94a3b8;
+      color: var(--text-faint);
       transition: color 0.15s ease;
     }
 
@@ -697,13 +734,13 @@
 
     .blog-tab-count {
       font-size: 0.7rem;
-      color: #94a3b8;
+      color: var(--text-faint);
       font-variant-numeric: tabular-nums;
     }
 
     .blog-item {
       padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--line);
     }
 
     .blog-item:first-child { padding-top: 2px; }
@@ -714,7 +751,7 @@
       color: var(--text-muted);
     }
 
-    .blog-meta b { font-weight: 600; color: #334155; }
+    .blog-meta b { font-weight: 600; color: var(--text-soft); }
 
     .blog-item h4 {
       margin: 3px 0 5px;
@@ -759,7 +796,7 @@
     .post-content p {
       font-size: 0.88rem;
       line-height: 1.75;
-      color: #334155;
+      color: var(--text-soft);
       margin: 0 0 12px;
     }
 
@@ -784,7 +821,7 @@
       height: 170px;
       border: 1px solid var(--border-soft);
       border-radius: 12px;
-      background: #f8fafc;
+      background: var(--tile);
       pointer-events: none;
     }
     .contact-map-pin {
@@ -803,8 +840,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--tile);
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
       font-size: 0.84rem;
     }
@@ -839,15 +876,15 @@
     .msg-dialog {
       width: min(460px, calc(100vw - 32px));
       padding: 0;
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--line);
       border-radius: 18px;
-      background: var(--card-bg);
+      background: var(--solid);
       color: var(--text-main);
       box-shadow: 0 30px 60px -20px rgba(15, 23, 42, 0.25);
     }
 
     .msg-dialog::backdrop {
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(4, 60, 64, 0.35);
       backdrop-filter: blur(3px);
     }
 
@@ -894,7 +931,7 @@
     .msg-field span {
       font-size: 0.74rem;
       font-weight: 600;
-      color: #334155;
+      color: var(--text-soft);
     }
 
     .msg-field input,
@@ -903,7 +940,7 @@
       width: 100%;
       box-sizing: border-box;
       padding: 9px 11px;
-      border: 1px solid var(--border-soft);
+      border: 1px solid var(--line);
       border-radius: 9px;
       background: #fff;
       font: inherit;
@@ -951,8 +988,8 @@
       cursor: pointer;
     }
 
-    .msg-btn-ghost { border: 1px solid var(--border-soft); background: #fff; color: #334155; }
-    .msg-btn-ghost:hover { background: #f8fafc; }
+    .msg-btn-ghost { border: 1px solid var(--line); background: #fff; color: var(--text-soft); }
+    .msg-btn-ghost:hover { background: var(--accent-soft); }
     .msg-btn-primary { border: 0; background: var(--accent); color: #fff; }
     .msg-btn-primary:hover { opacity: 0.88; }
     .msg-btn-primary:disabled { opacity: 0.55; cursor: wait; }
@@ -1172,7 +1209,7 @@
       flex-wrap: wrap;
       gap: 4px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--line);
     }
     body:is([data-nav="left"], [data-nav="right"]) .blog-tab { width: auto; }
 
@@ -1637,7 +1674,7 @@
 
     function applyNav() {
       const navEl = document.getElementById('floating-nav');
-      navEl.style.backgroundColor = state.nav.bgColor || '#ffffff';
+      navEl.style.setProperty('--nav-bg', state.nav.bgColor || '#ffffff');
       navEl.style.color = state.nav.textColor || '#1e293b';
 
       // Position: top / bottom / left / right. Phones and tablets always get the panel on
