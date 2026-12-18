@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DOCMS — minimalist CMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
       --bg-canvas: #f2f4f7;
@@ -336,6 +337,47 @@
     .metric-box { min-width: 0; overflow-wrap: anywhere; }
     .badge { white-space: nowrap; }
 
+    input:disabled { background: #f1f5f9; color: #94a3b8; }
+
+    /* Nav panel position */
+    .pos-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; border: 0; margin: 0; padding: 0; min-width: 0; }
+    .pos-picker legend { font-size: 0.8rem; font-weight: 600; color: #334155; padding: 0; margin-bottom: 6px; }
+    .pos-picker label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .pos-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; }
+    .pos-picker label:has(input:checked) { border-color: #18181b; box-shadow: inset 0 0 0 1px #18181b; }
+    .pos-picker label:has(input:focus-visible) { outline: 2px solid #64748b; outline-offset: 2px; }
+
+    /* Mini screen with the panel drawn on the chosen side */
+    .pos-screen { position: relative; width: 44px; height: 30px; border: 1px solid #cbd5e1; border-radius: 5px; background: #f8fafc; }
+    .pos-screen::after { content: ''; position: absolute; background: #18181b; border-radius: 2px; }
+    .pos-screen.top::after { top: 3px; left: 8px; right: 8px; height: 4px; }
+    .pos-screen.bottom::after { bottom: 3px; left: 8px; right: 8px; height: 4px; }
+    .pos-screen.left::after { left: 3px; top: 5px; bottom: 5px; width: 4px; }
+    .pos-screen.right::after { right: 3px; top: 5px; bottom: 5px; width: 4px; }
+
+    .check-row { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+    .check-row input { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: #18181b; flex: none; }
+    .check-row:has(input:disabled) { opacity: 0.5; cursor: default; }
+    .hint { margin: 0; font-size: 0.76rem; line-height: 1.5; color: var(--text-muted); }
+
+    /* Menu items: icon button, label, slug + icon palette */
+    .menu-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 8px; }
+    .icon-btn { border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; color: var(--text-main); font-size: 1rem; min-height: 40px; cursor: pointer; }
+    .icon-btn:hover, .icon-btn[aria-expanded="true"] { border-color: #18181b; }
+    .icon-palette { grid-column: 1 / -1; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+    .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .icon-grid .icon-btn[aria-pressed="true"] { background: #18181b; color: #fff; }
+
     /* Tablet and phone: the sidebar becomes a sticky bar, brand + actions above the tabs */
     @media (max-width: 820px) {
       body { padding: 16px; }
@@ -522,10 +564,23 @@
           <div class="card-header">
             <div>
               <h2>Kustomisasi Panel Navigasi</h2>
-              <p>Atur tampilan floating navbar: warna, tinggi, lebar, dan logo.</p>
+              <p>Atur tampilan floating navbar: posisi, icon, warna, ukuran, dan logo.</p>
             </div>
           </div>
           <div class="form-grid">
+            <div class="form-group full">
+              <fieldset class="pos-picker" id="nav-position">
+                <legend>Posisi Panel</legend>
+                <label><input type="radio" name="nav-position" value="top"><span class="pos-screen top"></span>Atas</label>
+                <label><input type="radio" name="nav-position" value="bottom"><span class="pos-screen bottom"></span>Bawah</label>
+                <label><input type="radio" name="nav-position" value="left"><span class="pos-screen left"></span>Kiri</label>
+                <label><input type="radio" name="nav-position" value="right"><span class="pos-screen right"></span>Kanan</label>
+              </fieldset>
+            </div>
+            <div class="form-group full">
+              <label class="check-row"><input type="checkbox" id="nav-icon-only"> Tampilkan icon saja, tanpa tulisan menu</label>
+              <p class="hint" id="nav-position-hint"></p>
+            </div>
             <div class="form-group">
               <label>Warna Background</label>
               <input type="color" id="nav-bg" value="#ffffff" style="height:42px; padding:4px;">
@@ -534,13 +589,9 @@
               <label>Warna Teks Menu</label>
               <input type="color" id="nav-color" value="#1e293b" style="height:42px; padding:4px;">
             </div>
-            <div class="form-group">
+            <div class="form-group full">
               <label>Tinggi Panel (px)</label>
               <input type="number" id="nav-height" min="40" max="120" value="54">
-            </div>
-            <div class="form-group">
-              <label>Lebar Panel (px)</label>
-              <input type="number" id="nav-width" min="320" max="1200" value="600">
             </div>
             <div class="form-group">
               <label>Teks Logo</label>
@@ -554,7 +605,7 @@
           </div>
 
           <div style="margin-top:20px;">
-            <label style="display:block; margin-bottom:8px;">Urutan Item Navigasi</label>
+            <label style="display:block; margin-bottom:8px;">Item Navigasi <span class="hint">(klik icon untuk menggantinya)</span></label>
             <div id="menu-items-editor"></div>
           </div>
 
@@ -810,34 +861,103 @@
       loadAll();
     }
 
+    // Default icon per page slug (keep in sync with index.html)
+    const MENU_ICONS = {
+      home: 'fa-solid fa-house',
+      about: 'fa-solid fa-user',
+      project: 'fa-solid fa-folder-open',
+      blog: 'fa-solid fa-newspaper',
+      contact: 'fa-solid fa-envelope'
+    };
+    const DEFAULT_ICON = 'fa-solid fa-link';
+    const ICON_CHOICES = [
+      'house', 'user', 'id-card', 'address-card', 'folder-open', 'briefcase', 'diagram-project', 'layer-group',
+      'code', 'terminal', 'laptop-code', 'server', 'newspaper', 'pen-nib', 'book-open', 'image',
+      'envelope', 'paper-plane', 'comment-dots', 'phone', 'star', 'heart', 'bolt', 'link'
+    ].map((n) => `fa-solid fa-${n}`);
+
+    const navPosition = () => document.querySelector('[name="nav-position"]:checked')?.value || 'top';
+
+    function updateNavHint() {
+      const pos = navPosition();
+      const vertical = pos === 'left' || pos === 'right';
+      document.getElementById('nav-icon-only').disabled = pos === 'top';
+      document.getElementById('nav-height').disabled = vertical;
+      document.getElementById('nav-position-hint').textContent = {
+        top: 'Di posisi atas, icon selalu tampil bersama tulisannya. Lebar panel mengikuti kartu halaman.',
+        bottom: 'Panel menempel di bawah kartu dan selebar kartu. Di HP, logo disembunyikan.',
+        left: 'Panel menempel di samping kartu dan setinggi kartu. Di HP, panel otomatis pindah ke bawah kartu.',
+        right: 'Panel menempel di samping kartu dan setinggi kartu. Di HP, panel otomatis pindah ke bawah kartu.'
+      }[pos];
+    }
+    document.getElementById('nav-position').addEventListener('change', updateNavHint);
+
+    function setMenuIcon(item, icon) {
+      item.querySelector('[data-menu-icon]').value = icon;
+      item.querySelector('[data-icon-toggle] i').className = icon;
+      item.querySelectorAll('[data-icon]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.icon === icon)));
+    }
+
+    document.getElementById('menu-items-editor').addEventListener('click', (e) => {
+      const item = e.target.closest('.menu-item');
+      if (!item) return;
+      const toggle = e.target.closest('[data-icon-toggle]');
+      const choice = e.target.closest('[data-icon]');
+      const palette = item.querySelector('.icon-palette');
+      if (choice) setMenuIcon(item, choice.dataset.icon);
+      if (toggle || choice) {
+        palette.hidden = Boolean(choice) || !palette.hidden;
+        const btn = item.querySelector('[data-icon-toggle]');
+        btn.setAttribute('aria-expanded', String(!palette.hidden));
+        if (choice) btn.focus();
+      }
+    });
+    document.getElementById('menu-items-editor').addEventListener('input', (e) => {
+      if (e.target.matches('[data-menu-icon]')) setMenuIcon(e.target.closest('.menu-item'), e.target.value);
+    });
+
     function renderMenuSettings() {
       const nav = cmsData.nav || {};
+      const pos = ['top', 'bottom', 'left', 'right'].includes(nav.position) ? nav.position : 'top';
+      document.querySelector(`[name="nav-position"][value="${pos}"]`).checked = true;
+      document.getElementById('nav-icon-only').checked = nav.iconOnly !== false;
+      updateNavHint();
       document.getElementById('nav-bg').value = nav.bgColor || '#ffffff';
       document.getElementById('nav-color').value = nav.textColor || '#1e293b';
       document.getElementById('nav-height').value = nav.height || 54;
-      document.getElementById('nav-width').value = nav.width || 600;
       document.getElementById('nav-logo-text').value = nav.logoText || 'DO/NI';
       document.getElementById('nav-logo-url').value = nav.logoUrl || '';
 
       const editor = document.getElementById('menu-items-editor');
       editor.innerHTML = (cmsData.menus || [])
-        .map(
-          (m, idx) => `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;">
-            <input type="text" data-menu-label="${idx}" value="${m.label}" placeholder="Label Menu">
-            <input type="text" data-menu-slug="${idx}" value="${m.slug}" placeholder="Slug Halaman">
-          </div>
-        `
-        )
+        .map((m, idx) => {
+          const icon = (nav.icons || {})[m.slug] || MENU_ICONS[m.slug] || DEFAULT_ICON;
+          const choices = ICON_CHOICES.map(
+            (c) => `<button type="button" class="icon-btn" data-icon="${c}" aria-label="${c.replace('fa-solid fa-', '')}" aria-pressed="${c === icon}"><i class="${c}" aria-hidden="true"></i></button>`
+          ).join('');
+          return `
+          <div class="menu-item">
+            <button type="button" class="icon-btn" data-icon-toggle aria-expanded="false" aria-label="Ganti icon ${escapeAttr(m.label)}"><i class="${escapeAttr(icon)}" aria-hidden="true"></i></button>
+            <input type="text" data-menu-label="${idx}" value="${escapeAttr(m.label)}" placeholder="Label Menu">
+            <input type="text" data-menu-slug="${idx}" value="${escapeAttr(m.slug)}" placeholder="Slug Halaman">
+            <div class="icon-palette" hidden>
+              <div class="icon-grid">${choices}</div>
+              <input type="text" data-menu-icon="${idx}" value="${escapeAttr(icon)}" aria-label="Class icon Font Awesome" placeholder="fa-solid fa-house">
+              <p class="hint" style="margin-top:6px;">Atau tulis class icon lain dari fontawesome.com (versi gratis).</p>
+            </div>
+          </div>`;
+        })
         .join('');
     }
 
     async function saveMenuConfig() {
       const nav = {
+        position: navPosition(),
+        iconOnly: document.getElementById('nav-icon-only').checked,
+        icons: {},
         bgColor: document.getElementById('nav-bg').value,
         textColor: document.getElementById('nav-color').value,
         height: Number(document.getElementById('nav-height').value) || 54,
-        width: Number(document.getElementById('nav-width').value) || 600,
         logoText: document.getElementById('nav-logo-text').value,
         logoUrl: document.getElementById('nav-logo-url').value
       };
@@ -846,6 +966,8 @@
       document.querySelectorAll('[data-menu-label]').forEach((el, idx) => {
         const slug = document.querySelector(`[data-menu-slug="${idx}"]`).value;
         menus.push({ label: el.value, slug });
+        const icon = document.querySelector(`[data-menu-icon="${idx}"]`).value.trim();
+        if (icon) nav.icons[slug.trim()] = icon;
       });
 
       await fetch('/api/menu', {

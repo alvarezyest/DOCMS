@@ -32,7 +32,8 @@
       align-items: center;
       justify-content: center;
       padding: 24px 16px 84px;
-      gap: 16px;
+      --stack-gap: 16px;
+      gap: var(--stack-gap);
     }
 
     /* Animated pastel backdrop: soft yellow, green and sea-blue light drifting over white.
@@ -130,7 +131,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 2px;
     }
 
     .nav-links button {
@@ -145,6 +146,19 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
+
+    /* Menu item = icon + label */
+    .nav-links > button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+      white-space: nowrap;
+    }
+    .nav-links > button i { font-size: 0.82em; }
+
+    .nav-links button:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 
     .nav-links button:hover,
     .nav-links button.active {
@@ -1005,10 +1019,125 @@
 
     .hidden { display: none !important; }
 
+    /* ---- Nav panel position (admin → Menu) ----
+       body[data-nav] = top | bottom | left | right, body[data-nav-icons] = labels hidden.
+       "top" is the base layout above. */
+    body:not([data-nav]) .floating-nav { visibility: hidden; } /* until the settings are loaded */
+
+    body[data-nav-icons] .nav-label { display: none; }
+    body[data-nav-icons] .nav-links > button { width: 42px; height: 40px; padding: 0; flex: none; }
+    body[data-nav-icons] .nav-links > button i { font-size: 1rem; }
+
+    /* The panel is glued to the card: no gap, square corners on the shared edge, one
+       common border line. clip-path keeps the panel's shadow from falling on the card. */
+    .floating-nav { z-index: 50; }
+
+    body[data-nav="top"] .floating-nav,
+    body[data-nav="bottom"] .floating-nav { width: var(--card-w, 600px); min-width: min(560px, 100%); }
+
+    body[data-nav="top"] .floating-nav {
+      margin-bottom: calc(-1px - var(--stack-gap));
+      border-radius: 20px 20px 0 0;
+      clip-path: inset(-60px -60px 0 -60px);
+    }
+    body[data-nav="top"] .mini-card { border-top-left-radius: 0; border-top-right-radius: 0; }
+
+    /* Right below the card; sticks to the screen edge while a long page scrolls */
+    body[data-nav="bottom"] .floating-nav {
+      order: 1;
+      position: sticky;
+      bottom: 0;
+      margin-top: calc(-1px - var(--stack-gap));
+      border-radius: 0 0 20px 20px;
+      clip-path: inset(0 -60px -60px -60px);
+    }
+    body[data-nav="bottom"] .minimal-footer { order: 2; }
+    body[data-nav="bottom"] .mini-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+    /* Admin only: stop above the edit dock instead of sliding under it */
+    body[data-nav="bottom"]:has(.wysiwyg-dock:not([hidden])) .floating-nav { bottom: 76px; }
+
+    @media (min-width: 641px) {
+      /* Panel and card side by side, centred together; footer under the card */
+      body[data-nav="left"], body[data-nav="right"] {
+        --rail: 160px;
+        display: grid;
+        grid-template-columns: var(--rail) minmax(0, var(--card-w, 600px));
+        justify-content: center;
+        align-content: center;
+        gap: var(--stack-gap) 0;
+      }
+      body[data-nav="right"] { grid-template-columns: minmax(0, var(--card-w, 600px)) var(--rail); }
+      body[data-nav="left"][data-nav-icons], body[data-nav="right"][data-nav-icons] { --rail: 64px; }
+
+      body[data-nav="left"] :is(.mini-card-stage, .minimal-footer) { grid-column: 2; }
+      body[data-nav="right"] :is(.mini-card-stage, .minimal-footer) { grid-column: 1; }
+      body:is([data-nav="left"], [data-nav="right"]) .mini-card-stage { grid-row: 1; }
+      body:is([data-nav="left"], [data-nav="right"]) .minimal-footer { grid-row: 2; justify-self: center; }
+
+      body[data-nav="left"] .floating-nav, body[data-nav="right"] .floating-nav {
+        grid-row: 1;
+        align-self: stretch; /* exactly as tall as the card */
+        height: auto;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 14px 10px;
+      }
+      body[data-nav="left"] .floating-nav {
+        grid-column: 1;
+        width: calc(100% + 1px); /* share the card's border line */
+        max-width: none;
+        border-radius: 20px 0 0 20px;
+        clip-path: inset(-60px 0 -60px -60px);
+      }
+      body[data-nav="right"] .floating-nav {
+        grid-column: 2;
+        width: calc(100% + 1px);
+        max-width: none;
+        margin-left: -1px;
+        border-radius: 0 20px 20px 0;
+        clip-path: inset(-60px -60px -60px 0);
+      }
+
+      body[data-nav="left"] .mini-card { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+      body[data-nav="right"] .mini-card { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+      /* never lower than the menu itself, so both stay the same height */
+      body:is([data-nav="left"], [data-nav="right"]) .mini-card { min-height: max(380px, var(--card-h, 550px)); }
+
+      /* On long pages the menu travels along inside the panel */
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links { position: sticky; top: 16px; }
+
+      body:is([data-nav="left"], [data-nav="right"]) .nav-brand { max-width: 100%; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-brand img { max-width: 100%; object-fit: contain; }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links { flex-direction: column; width: 100%; gap: 4px; }
+      body:is([data-nav="left"], [data-nav="right"]):not([data-nav-icons]) .nav-links > button {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+      }
+      body:is([data-nav="left"], [data-nav="right"]) .nav-links > button i { width: 1.25em; text-align: center; }
+      body:is([data-nav="left"], [data-nav="right"]) .lang-switch {
+        justify-content: center;
+        width: 100%;
+        margin: 6px 0 0;
+        padding: 10px 0 0;
+        border-left: 0;
+        border-top: 1px solid rgba(15, 23, 42, 0.1);
+      }
+
+      /* Narrow rail */
+      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .logo-code { font-size: 0.74rem; flex-wrap: wrap; justify-content: center; }
+      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .tok-caret { display: none; }
+      body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] .lang-switch { flex-direction: column; }
+    }
+
     /* ---- Tablet and phone: the page scrolls, not the card; the nav stays on top ---- */
     @media (max-width: 1024px) {
-      body { justify-content: flex-start; } /* nav keeps its place between short and long pages */
-      .floating-nav { position: sticky; top: 12px; z-index: 50; }
+      body, body[data-nav] { align-content: start; }
+      body:not([data-nav="left"], [data-nav="right"]) { justify-content: flex-start; } /* nav keeps its place between short and long pages */
+      body[data-nav="top"] .floating-nav { position: sticky; top: 0; }
 
       /* !important: size comes from inline styles set in the admin */
       .mini-card {
@@ -1017,30 +1146,51 @@
         overflow: visible;
       }
 
-      .blog-tabs { top: calc(var(--nav-h, 54px) + 28px); }
+      .blog-tabs { top: 16px; }
+      body[data-nav="top"] .blog-tabs { top: calc(var(--nav-h, 54px) + 28px); }
 
       /* keep the last content clear of the (taller) edit dock */
       body:has(.mini-card.edit-active) { padding-bottom: 220px; }
+      body[data-nav="bottom"]:has(.mini-card.edit-active) .floating-nav { bottom: 160px; }
     }
 
     /* ---- Phone ---- */
     @media (max-width: 640px) {
-      body { padding: 12px 12px 84px; gap: 12px; }
+      body { padding: 12px 12px 84px; --stack-gap: 12px; }
 
-      /* Two rows: logo + language, then the menu */
-      .floating-nav {
-        top: 8px;
+      .nav-links .lang-switch button { padding: 9px 11px; }
+
+      /* Top: two rows, logo + language, then the menu */
+      body[data-nav="top"] .floating-nav {
         height: auto !important;
         flex-wrap: wrap;
         gap: 6px 2px;
         padding: 8px;
       }
-      .floating-nav::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
-      .nav-links { display: contents; }
-      .nav-brand { order: 0; padding-left: 8px; }
-      .lang-switch { order: 1; margin-left: auto; padding-left: 0; border-left: 0; }
-      .nav-links > button { order: 3; flex: 1 1 auto; padding: 10px 4px; font-size: 0.82rem; }
-      .nav-links .lang-switch button { padding: 9px 11px; }
+      body[data-nav="top"] .floating-nav::after { content: ''; order: 2; flex-basis: 100%; height: 0; }
+      body[data-nav="top"] .nav-links { display: contents; }
+      body[data-nav="top"] .nav-brand { order: 0; padding-left: 8px; }
+      body[data-nav="top"] .lang-switch { order: 1; margin-left: auto; padding-left: 0; border-left: 0; }
+      body[data-nav="top"] .nav-links > button { order: 3; }
+
+      /* Icon above a small label, like an app's tab bar */
+      .nav-links > button { flex: 1 1 auto; flex-direction: column; gap: 4px; padding: 7px 3px; font-size: 0.74rem; }
+      .nav-links > button i { font-size: 0.95rem; }
+
+      /* Bottom: a full-width bar without the logo (there is no room for a side
+         panel on a phone, so applyNav() turns left/right into this too) */
+      body[data-nav="bottom"] { --nav-h: 58px; }
+      body[data-nav="bottom"] .floating-nav,
+      body[data-nav="bottom"][data-nav-icons] .floating-nav {
+        width: 100%;
+        height: var(--nav-h) !important;
+        padding: 0 8px;
+      }
+      body[data-nav="bottom"] .nav-brand { display: none; }
+      body[data-nav="bottom"] .nav-links { width: 100%; }
+      body[data-nav="bottom"] .nav-links > button { flex: 1 1 0; width: auto; min-width: 0; font-size: 0.68rem; }
+      body[data-nav="bottom"] .lang-switch { margin-left: 2px; padding-left: 4px; gap: 0; }
+      body[data-nav="bottom"] .lang-switch button { padding: 10px 7px; }
 
       .mini-card { min-height: 0; padding: 22px 18px; }
 
@@ -1423,13 +1573,43 @@
       document.getElementById('footer-copy').textContent = `© 2026 ${state.profile.name || 'Doni Ramdhani'}`;
     }
 
+    const NAV_POSITIONS = ['top', 'bottom', 'left', 'right'];
+    const phoneScreen = window.matchMedia('(max-width: 640px)');
+    phoneScreen.addEventListener('change', () => applyNav());
+
+    // Icons chosen in the admin live in nav.icons[slug]; these are the defaults
+    // (keep in sync with admin.html).
+    const MENU_ICONS = {
+      home: 'fa-solid fa-house',
+      about: 'fa-solid fa-user',
+      project: 'fa-solid fa-folder-open',
+      blog: 'fa-solid fa-newspaper',
+      contact: 'fa-solid fa-envelope'
+    };
+
+    function menuIcon(slug) {
+      return (state.nav.icons || {})[slug] || MENU_ICONS[slug] || 'fa-solid fa-link';
+    }
+
     function applyNav() {
       const navEl = document.getElementById('floating-nav');
       navEl.style.backgroundColor = state.nav.bgColor || '#ffffff';
       navEl.style.color = state.nav.textColor || '#1e293b';
-      navEl.style.height = `${state.nav.height || 54}px`;
-      navEl.style.width = `${state.nav.width || 600}px`;
-      document.documentElement.style.setProperty('--nav-h', navEl.style.height);
+
+      // Position: top / bottom / left / right. Phones have no room for a side panel → bottom bar.
+      const wanted = NAV_POSITIONS.includes(state.nav.position) ? state.nav.position : 'top';
+      const side = wanted === 'left' || wanted === 'right';
+      const position = side && phoneScreen.matches ? 'bottom' : wanted;
+      const iconOnly = wanted !== 'top' && state.nav.iconOnly !== false;
+      document.body.dataset.nav = position;
+      document.body.toggleAttribute('data-nav-icons', iconOnly);
+
+      // The panel is glued to the card: its width follows the card, and only a
+      // horizontal panel has a height of its own
+      const height = `${state.nav.height || 54}px`;
+      const vertical = position === 'left' || position === 'right';
+      navEl.style.height = vertical ? '' : height;
+      document.documentElement.style.setProperty('--nav-h', height);
 
       const logoImg = document.getElementById('nav-logo-img');
       const logoText = document.getElementById('nav-logo-text');
@@ -1454,8 +1634,21 @@
       linksWrap.innerHTML = '';
       state.menus.forEach((m) => {
         const btn = document.createElement('button');
-        btn.textContent = m.label;
-        if (m.slug === state.currentSlug) btn.classList.add('active');
+        const icon = document.createElement('i');
+        icon.className = menuIcon(m.slug);
+        icon.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.className = 'nav-label';
+        label.textContent = m.label;
+        btn.append(icon, label);
+        if (iconOnly) {
+          btn.title = m.label;
+          btn.setAttribute('aria-label', m.label);
+        }
+        if (m.slug === state.currentSlug) {
+          btn.classList.add('active');
+          btn.setAttribute('aria-current', 'page');
+        }
         btn.onclick = () => goToPage(m.slug);
         linksWrap.appendChild(btn);
       });
@@ -1485,6 +1678,7 @@
 
       const card = document.getElementById('mini-card');
       card.style.width = `${page.width || 600}px`;
+      document.documentElement.style.setProperty('--card-w', card.style.width); // a side nav sits next to the card
       card.style.height = `${page.height || 550}px`;
       card.style.setProperty('--card-h', card.style.height);
       document.getElementById('card-w').value = page.width || 600;
@@ -2183,6 +2377,7 @@
       const page = state.pages[state.currentSlug];
       page.width = Number(e.target.value) || 600;
       document.getElementById('mini-card').style.width = `${page.width}px`;
+      document.documentElement.style.setProperty('--card-w', `${page.width}px`);
     });
 
     document.getElementById('card-h').addEventListener('input', (e) => {
