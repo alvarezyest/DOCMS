@@ -1006,25 +1006,6 @@
       .msg-dialog[open] { animation: none; }
     }
 
-    /* Minimalist Footer */
-    .minimal-footer {
-      width: 600px;
-      max-width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      padding: 6px 14px;
-    }
-
-    .minimal-footer a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .minimal-footer a:hover { color: var(--text-main); }
-
     /* Floating WYSIWYG Editor Toolbar (Bottom Dock) */
     .wysiwyg-dock[hidden] { display: none !important; }
 
@@ -1116,29 +1097,27 @@
       border-radius: 0 0 20px 20px;
       clip-path: inset(0 -60px -60px -60px);
     }
-    body[data-nav="bottom"] .minimal-footer { order: 2; }
     body[data-nav="bottom"] .mini-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
     /* Admin only: stop above the edit dock instead of sliding under it */
     body[data-nav="bottom"]:has(.wysiwyg-dock:not([hidden])) .floating-nav { bottom: 76px; }
 
-    /* Side panel and card next to each other, centred together; footer under the card */
+    /* Side panel and card next to each other, centred together */
     body:is([data-nav="left"], [data-nav="right"]) {
       --rail: 176px;
       display: grid;
       grid-template-columns: var(--rail) minmax(0, var(--card-w, 600px));
-      grid-template-rows: minmax(0, max(480px, var(--card-h, 550px))) auto; /* never lower than the menu */
+      grid-template-rows: minmax(0, max(480px, var(--card-h, 550px))); /* never lower than the menu */
       justify-content: center;
       align-content: center;
-      gap: var(--stack-gap) 0;
+      gap: 0;
     }
     body[data-nav="right"] { grid-template-columns: minmax(0, var(--card-w, 600px)) var(--rail); }
     body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] { --rail: 72px; }
 
-    body[data-nav="left"] :is(.mini-card-stage, .minimal-footer) { grid-column: 2; }
-    body[data-nav="right"] :is(.mini-card-stage, .minimal-footer) { grid-column: 1; }
+    body[data-nav="left"] .mini-card-stage { grid-column: 2; }
+    body[data-nav="right"] .mini-card-stage { grid-column: 1; }
     body:is([data-nav="left"], [data-nav="right"]) .mini-card-stage { grid-row: 1; align-self: stretch; }
-    body:is([data-nav="left"], [data-nav="right"]) .minimal-footer { grid-row: 2; justify-self: center; }
 
     body:is([data-nav="left"], [data-nav="right"]) .floating-nav {
       grid-row: 1;
@@ -1218,12 +1197,12 @@
        Only the blog scrolls, inside the card. Edit mode keeps the natural size. */
     body { height: 100dvh; min-height: 0; padding-bottom: 24px; }
     body:has(.wysiwyg-dock:not([hidden])) { padding-bottom: 84px; }
-    .floating-nav, .minimal-footer { flex: none; }
+    .floating-nav { flex: none; }
     .mini-card-stage { flex: 0 1 var(--card-h, 550px); min-height: 0; }
     .mini-card { height: 100% !important; }
 
     body:has(.mini-card.edit-active) { height: auto; min-height: 100dvh; padding-bottom: 220px; }
-    body:is([data-nav="left"], [data-nav="right"]):has(.mini-card.edit-active) { grid-template-rows: auto auto; }
+    body:is([data-nav="left"], [data-nav="right"]):has(.mini-card.edit-active) { grid-template-rows: auto; }
     body:has(.mini-card.edit-active) .mini-card-stage { flex: none; }
     .mini-card.edit-active { height: auto !important; min-height: max(480px, var(--card-h, 550px)); overflow: visible; }
 
@@ -1236,8 +1215,6 @@
     }
     @media (max-height: 480px) {
       body:not(:has(.mini-card.edit-active)) { padding-top: 8px; padding-bottom: 8px; }
-      .minimal-footer { display: none; }
-      body:is([data-nav="left"], [data-nav="right"]) { row-gap: 0; }
     }
 
     /* ---- Phone: a compact card next to a narrow icon panel, centred on the screen ---- */
@@ -1245,10 +1222,9 @@
       body { --stack-gap: 6px; padding: 10px 8px; }
       body:has(.wysiwyg-dock:not([hidden])) { padding-bottom: 72px; }
       body:is([data-nav="left"], [data-nav="right"])[data-nav-icons] { --rail: 54px; }
-      body:is([data-nav="left"], [data-nav="right"]):not(:has(.mini-card.edit-active)) { grid-template-rows: minmax(0, 560px) auto; }
+      body:is([data-nav="left"], [data-nav="right"]):not(:has(.mini-card.edit-active)) { grid-template-rows: minmax(0, 560px); }
       body:is([data-nav="left"], [data-nav="right"]) .nav-inner { padding-inline: 6px; }
       .nav-links .lang-switch button { padding: 8px; }
-      .minimal-footer { padding: 4px 8px; }
 
       .mini-card { --pad-x: 16px; padding: 18px var(--pad-x); }
       .wysiwyg-block { margin-bottom: 12px; }
@@ -1393,14 +1369,6 @@
       <button type="button" class="msg-btn-primary" data-close-message data-i18n="msgClose">Tutup</button>
     </div>
   </dialog>
-
-  <!-- Minimalist Footer -->
-  <footer class="minimal-footer">
-    <span id="footer-copy">© 2026 Doni Ramdhani</span>
-    <div>
-      <a href="/admin">Dashboard CMS</a>
-    </div>
-  </footer>
 
   <!-- Floating WYSIWYG Controls -->
   <div class="wysiwyg-dock" id="wysiwyg-dock" hidden>
@@ -1650,7 +1618,6 @@
       document.title = seo.metaTitle || 'Doni Ramdhani';
       document.getElementById('seo-desc').content = seo.metaDescription || '';
       document.getElementById('seo-keys').content = seo.keywords || '';
-      document.getElementById('footer-copy').textContent = `© 2026 ${state.profile.name || 'Doni Ramdhani'}`;
     }
 
     const NAV_POSITIONS = ['top', 'bottom', 'left', 'right'];
