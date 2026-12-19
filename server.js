@@ -95,10 +95,22 @@ function getBackground() {
   return isUploadedImage(background) ? background : '';
 }
 
+// # Jenis latar
+const BG_ANIMATIONS = ['fluid', 'bubble', 'soda'];
+const BG_TYPES = ['theme', 'image', ...BG_ANIMATIONS];
+
+function getBgType() {
+  const { bgType } = getSetting('theme_config');
+  if (BG_ANIMATIONS.includes(bgType) || bgType === 'theme') return bgType;
+  return getBackground() ? 'image' : 'theme';
+}
+
 function renderHtml(filePath) {
   const theme = getTheme();
-  const background = getBackground();
-  const bgAttr = background ? ` data-bg style="--bg-image: url('${background}')"` : '';
+  const bgType = getBgType();
+  let bgAttr = '';
+  if (bgType === 'image') bgAttr = ` data-bg style="--bg-image: url('${getBackground()}')"`;
+  else if (bgType !== 'theme') bgAttr = ` data-fx="${bgType}"`;
   return fs
     .readFileSync(filePath, 'utf8')
     .replace(/\r\n/g, '\n')
@@ -174,7 +186,7 @@ function isImageInUse(url) {
   return (
     getSetting('profile_config').avatar === url ||
     getSetting('nav_config').logoUrl === url ||
-    getSetting('theme_config').background === url
+    (getBgType() === 'image' && getBackground() === url)
   );
 }
 
@@ -274,7 +286,10 @@ const server = http.createServer(async (req, res) => {
       const nav = getSetting('nav_config');
       const seo = getSetting('seo_config');
 
-      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo, theme: getTheme(), background: getBackground() });
+      const bgType = getBgType();
+      const background = authed || bgType === 'image' ? getBackground() : '';
+
+      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo, theme: getTheme(), bgType, background });
     }
 
     // # Halaman
@@ -376,13 +391,14 @@ const server = http.createServer(async (req, res) => {
 
     // # Tema
     if (method === 'PUT' && pathname === '/api/theme') {
-      const { theme, background = getBackground() } = await readJsonBody(req);
+      const { theme, background = getBackground(), bgType = getBgType() } = await readJsonBody(req);
       if (!Object.hasOwn(THEMES, theme)) return sendJson(res, 400, { error: 'Tema tidak dikenal' });
       if (background !== '' && !isUploadedImage(background)) {
         return sendJson(res, 400, { error: 'Gambar latar tidak ditemukan' });
       }
-      setSetting('theme_config', { name: theme, background });
-      return sendJson(res, 200, { ok: true, theme, background });
+      if (!BG_TYPES.includes(bgType)) return sendJson(res, 400, { error: 'Jenis latar tidak dikenal' });
+      setSetting('theme_config', { name: theme, background, bgType });
+      return sendJson(res, 200, { ok: true, theme, background, bgType: getBgType() });
     }
 
     // # Profil

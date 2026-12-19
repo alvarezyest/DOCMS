@@ -403,6 +403,61 @@
     }
     .theme-view.white { background: #f4f5f7; }
 
+    /* # Jenis latar */
+    .bg-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .bg-picker label { align-items: stretch; padding: 10px; text-align: center; font-size: 0.8rem; }
+    .bg-view {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 72px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(#c9f5f1, #35b9c4);
+      font-size: 1.3rem;
+      color: #0b6e6e;
+      --b: rgba(255, 255, 255, 0.2) 0 60%, #ffffff 96%, transparent;
+    }
+    .bg-view.theme, .bg-view.image { background: #f1f5f9; color: #475569; }
+    .bg-view.fluid::before, .bg-view.fluid::after {
+      content: '';
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
+      background: rgba(20, 160, 190, 0.6);
+      animation: bg-spin 14s linear infinite;
+    }
+    .bg-view.fluid::before { top: -85px; left: -45px; }
+    .bg-view.fluid::after { bottom: -95px; right: -45px; background: rgba(236, 255, 252, 0.75); animation-direction: reverse; }
+    .bg-view.bubble::before, .bg-view.soda::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -90px;
+      background-size: 100px 90px;
+      animation: bg-rise 6s linear infinite;
+    }
+    .bg-view.bubble::before {
+      background-image:
+        radial-gradient(circle 13px at 24px 24px, var(--b)),
+        radial-gradient(circle 8px at 72px 42px, var(--b)),
+        radial-gradient(circle 10px at 42px 72px, var(--b));
+    }
+    .bg-view.soda::before {
+      background-size: 50px 90px;
+      background-image:
+        radial-gradient(circle 2px at 8px 12px, #fff 70%, transparent),
+        radial-gradient(circle 3px at 34px 28px, #fff 70%, transparent),
+        radial-gradient(circle 1.5px at 18px 48px, #fff 70%, transparent),
+        radial-gradient(circle 2.5px at 42px 70px, #fff 70%, transparent);
+      animation-duration: 2.5s;
+    }
+    @keyframes bg-spin { to { transform: rotate(360deg); } }
+    @keyframes bg-rise { to { transform: translateY(-90px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-view::before, .bg-view::after { animation: none !important; }
+    }
+
     /* # Gambar latar */
     .bg-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
     .bg-row .form-group { flex: 1; }
@@ -470,6 +525,7 @@
       /* # Cegah zoom iOS */
       input, textarea, select { font-size: 16px; }
       .theme-picker { grid-template-columns: minmax(0, 1fr); }
+      .bg-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bg-row { flex-direction: column; align-items: stretch; }
       .bg-preview { width: 100%; height: 150px; }
       .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
@@ -699,10 +755,19 @@
               <span>White Mode<span class="hint">Putih polos tanpa efek kaca.</span></span>
             </label>
           </fieldset>
-          <div class="bg-row">
+          <fieldset class="pos-picker bg-picker" id="bg-type">
+            <legend>Background</legend>
+            <label><input type="radio" name="bg-type" value="theme"><span class="bg-view theme"><i class="fa-solid fa-palette" aria-hidden="true"></i></span>Bawaan Tema</label>
+            <label><input type="radio" name="bg-type" value="image"><span class="bg-view image"><i class="fa-solid fa-image" aria-hidden="true"></i></span>Gambar</label>
+            <label><input type="radio" name="bg-type" value="fluid"><span class="bg-view fluid"></span>Fluid</label>
+            <label><input type="radio" name="bg-type" value="bubble"><span class="bg-view bubble"></span>Bubble</label>
+            <label><input type="radio" name="bg-type" value="soda"><span class="bg-view soda"></span>Soda</label>
+          </fieldset>
+          <p class="hint" style="margin-top:8px;">Warna animasi Fluid, Bubble, dan Soda mengikuti tema yang dipilih.</p>
+          <div class="bg-row" id="bg-row">
             <div class="bg-preview" id="bg-preview"></div>
             <div class="form-group">
-              <label for="bg-file">Gambar Background (opsional, maks. 2 MB)</label>
+              <label for="bg-file">Gambar Background (maks. 2 MB)</label>
               <input type="file" id="bg-file" accept="image/png,image/jpeg,image/webp" data-upload="uploadBackground">
               <p class="hint">PNG, JPG, atau WebP. Menggantikan latar bawaan tema dan memenuhi layar. Klik Simpan Tema untuk menerapkan.</p>
               <div><button type="button" class="btn btn-danger" id="bg-remove" data-action="removeBackground">Hapus Gambar</button></div>
@@ -1083,6 +1148,20 @@
       const input = document.querySelector(`[name="site-theme"][value="${cmsData.theme}"]`);
       if (input) input.checked = true;
       setBackground(cmsData.background || '');
+      setBgType(cmsData.bgType || 'theme');
+    }
+
+    // # Jenis latar
+    const bgType = () => document.querySelector('[name="bg-type"]:checked')?.value || 'theme';
+
+    function updateBgRow() {
+      document.getElementById('bg-row').classList.toggle('hidden', bgType() !== 'image');
+    }
+    document.getElementById('bg-type').addEventListener('change', updateBgRow);
+
+    function setBgType(type) {
+      document.querySelector(`[name="bg-type"][value="${type}"]`).checked = true;
+      updateBgRow();
     }
 
     // # Gambar latar
@@ -1092,7 +1171,7 @@
       backgroundUrl = url;
       const preview = document.getElementById('bg-preview');
       preview.style.backgroundImage = url ? `url("${url}")` : '';
-      preview.textContent = url ? '' : 'Latar bawaan tema';
+      preview.textContent = url ? '' : 'Belum ada gambar';
       document.getElementById('bg-remove').classList.toggle('hidden', !url);
     }
 
@@ -1105,13 +1184,17 @@
 
     function removeBackground() {
       setBackground('');
+      setBgType('theme');
       showToast('Klik Simpan Tema untuk menghapus gambar');
     }
 
     async function saveTheme() {
       const theme = document.querySelector('[name="site-theme"]:checked')?.value;
-      const res = await sendJson('PUT', '/api/theme', { theme, background: backgroundUrl });
+      const type = bgType();
+      if (type === 'image' && !backgroundUrl) return showToast('Unggah gambar background dulu');
+      const res = await sendJson('PUT', '/api/theme', { theme, background: backgroundUrl, bgType: type });
       if (!res.ok) return showToast('Tema gagal disimpan');
+      cmsData.bgType = type;
       cmsData.background = backgroundUrl;
       cmsData.theme = theme;
       showToast('Tema disimpan');
