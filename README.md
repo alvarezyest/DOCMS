@@ -25,7 +25,7 @@ node server.js
 
 ## Keamanan
 - Gambar (PNG, JPG, WebP, maksimal 2 MB) diubah ke WebP di browser, lalu isinya diperiksa lagi di server.
-- Gambar disimpan di `data/uploads/`. Publik hanya bisa membuka foto profil dan logo yang sedang dipakai.
+- Gambar disimpan di `data/uploads/`. Publik hanya bisa membuka foto profil, logo, dan gambar background yang sedang dipakai.
 - Header keamanan (CSP, HSTS di HTTPS, dan lainnya) diatur di `security.js`.
 
 API yang terbuka tanpa login hanya: membaca isi situs (`GET /api/bootstrap`) dan mencatat kunjungan (`POST /api/track`). Pesan dari halaman Contact langsung diteruskan ke WhatsApp dan tidak disimpan di server.

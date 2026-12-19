@@ -81,12 +81,28 @@ function getTheme() {
   return Object.hasOwn(THEMES, name) ? name : 'glass';
 }
 
+// # Gambar latar
+function isUploadedImage(url) {
+  return (
+    typeof url === 'string' &&
+    /^\/uploads\/[\w-]+\.webp$/.test(url) &&
+    fs.existsSync(path.join(uploadDir, path.basename(url)))
+  );
+}
+
+function getBackground() {
+  const { background } = getSetting('theme_config');
+  return isUploadedImage(background) ? background : '';
+}
+
 function renderHtml(filePath) {
   const theme = getTheme();
+  const background = getBackground();
+  const bgAttr = background ? ` data-bg style="--bg-image: url('${background}')"` : '';
   return fs
     .readFileSync(filePath, 'utf8')
     .replace(/\r\n/g, '\n')
-    .replace('<html lang="id">', `<html lang="id" data-theme="${theme}">`)
+    .replace('<html lang="id">', `<html lang="id" data-theme="${theme}"${bgAttr}>`)
     .replace('<meta name="theme-color" content="#5fd8d2">', `<meta name="theme-color" content="${THEMES[theme]}">`);
 }
 
@@ -155,7 +171,11 @@ function getSetting(key, fallback = {}) {
 
 // # Dipakai situs publik
 function isImageInUse(url) {
-  return getSetting('profile_config').avatar === url || getSetting('nav_config').logoUrl === url;
+  return (
+    getSetting('profile_config').avatar === url ||
+    getSetting('nav_config').logoUrl === url ||
+    getSetting('theme_config').background === url
+  );
 }
 
 function setSetting(key, value) {
@@ -254,7 +274,7 @@ const server = http.createServer(async (req, res) => {
       const nav = getSetting('nav_config');
       const seo = getSetting('seo_config');
 
-      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo, theme: getTheme() });
+      return sendJson(res, 200, { pages, posts, menus, profile, nav, seo, theme: getTheme(), background: getBackground() });
     }
 
     // # Halaman
@@ -356,10 +376,13 @@ const server = http.createServer(async (req, res) => {
 
     // # Tema
     if (method === 'PUT' && pathname === '/api/theme') {
-      const { theme } = await readJsonBody(req);
+      const { theme, background = getBackground() } = await readJsonBody(req);
       if (!Object.hasOwn(THEMES, theme)) return sendJson(res, 400, { error: 'Tema tidak dikenal' });
-      setSetting('theme_config', { name: theme });
-      return sendJson(res, 200, { ok: true, theme });
+      if (background !== '' && !isUploadedImage(background)) {
+        return sendJson(res, 400, { error: 'Gambar latar tidak ditemukan' });
+      }
+      setSetting('theme_config', { name: theme, background });
+      return sendJson(res, 200, { ok: true, theme, background });
     }
 
     // # Profil

@@ -152,6 +152,28 @@
     :root[data-theme="white"] body::before,
     :root[data-theme="white"] body::after { content: none; }
 
+    /* # Gambar latar */
+    :root[data-bg] {
+      --card-bg: rgba(255, 255, 255, 0.74);
+      --nav-fill: color-mix(in srgb, var(--nav-bg, #ffffff) 74%, transparent);
+    }
+    :root[data-bg][data-theme="dark"] {
+      --card-bg: rgba(10, 34, 38, 0.78);
+      --nav-fill: color-mix(in srgb, color-mix(in srgb, var(--nav-bg, #ffffff) 8%, #0a2226) 78%, transparent);
+    }
+    :root[data-bg][data-theme="white"] {
+      --card-bg: #ffffff;
+      --nav-fill: var(--nav-bg, #ffffff);
+    }
+    :root[data-bg][data-theme] body::before {
+      content: '';
+      inset: 0;
+      background: var(--bg-image) center / cover no-repeat;
+      filter: none;
+      animation: none;
+    }
+    :root[data-bg][data-theme] body::after { content: none; }
+
     @keyframes pastel-drift {
       0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
       50%  { transform: translate(4%, -3%) rotate(10deg) scale(1.06); }

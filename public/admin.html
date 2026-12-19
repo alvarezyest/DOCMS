@@ -403,6 +403,22 @@
     }
     .theme-view.white { background: #f4f5f7; }
 
+    /* # Gambar latar */
+    .bg-row { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+    .bg-row .form-group { flex: 1; }
+    .bg-preview {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 160px;
+      height: 100px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc center / cover no-repeat;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
     .check-row { display: flex; align-items: center; gap: 9px; cursor: pointer; }
     .check-row input { width: 17px; height: 17px; margin: 0; padding: 0; accent-color: #18181b; flex: none; }
     .check-row:has(input:disabled) { opacity: 0.5; cursor: default; }
@@ -454,6 +470,8 @@
       /* # Cegah zoom iOS */
       input, textarea, select { font-size: 16px; }
       .theme-picker { grid-template-columns: minmax(0, 1fr); }
+      .bg-row { flex-direction: column; align-items: stretch; }
+      .bg-preview { width: 100%; height: 150px; }
       .toast { left: 16px; right: 16px; bottom: 16px; text-align: center; }
     }
   </style>
@@ -681,6 +699,15 @@
               <span>White Mode<span class="hint">Putih polos tanpa efek kaca.</span></span>
             </label>
           </fieldset>
+          <div class="bg-row">
+            <div class="bg-preview" id="bg-preview"></div>
+            <div class="form-group">
+              <label for="bg-file">Gambar Background (opsional, maks. 2 MB)</label>
+              <input type="file" id="bg-file" accept="image/png,image/jpeg,image/webp" data-upload="uploadBackground">
+              <p class="hint">PNG, JPG, atau WebP. Menggantikan latar bawaan tema dan memenuhi layar. Klik Simpan Tema untuk menerapkan.</p>
+              <div><button type="button" class="btn btn-danger" id="bg-remove" data-action="removeBackground">Hapus Gambar</button></div>
+            </div>
+          </div>
           <div style="margin-top:16px;">
             <button class="btn btn-dark" data-action="saveTheme">Simpan Tema</button>
           </div>
@@ -1055,12 +1082,37 @@
     function renderTheme() {
       const input = document.querySelector(`[name="site-theme"][value="${cmsData.theme}"]`);
       if (input) input.checked = true;
+      setBackground(cmsData.background || '');
+    }
+
+    // # Gambar latar
+    let backgroundUrl = '';
+
+    function setBackground(url) {
+      backgroundUrl = url;
+      const preview = document.getElementById('bg-preview');
+      preview.style.backgroundImage = url ? `url("${url}")` : '';
+      preview.textContent = url ? '' : 'Latar bawaan tema';
+      document.getElementById('bg-remove').classList.toggle('hidden', !url);
+    }
+
+    function uploadBackground(input) {
+      uploadFile(input, (url) => {
+        setBackground(url);
+        showToast('Gambar diunggah. Klik Simpan Tema');
+      }, 1920);
+    }
+
+    function removeBackground() {
+      setBackground('');
+      showToast('Klik Simpan Tema untuk menghapus gambar');
     }
 
     async function saveTheme() {
       const theme = document.querySelector('[name="site-theme"]:checked')?.value;
-      const res = await sendJson('PUT', '/api/theme', { theme });
+      const res = await sendJson('PUT', '/api/theme', { theme, background: backgroundUrl });
       if (!res.ok) return showToast('Tema gagal disimpan');
+      cmsData.background = backgroundUrl;
       cmsData.theme = theme;
       showToast('Tema disimpan');
     }
@@ -1098,11 +1150,11 @@
     const MAX_UPLOAD_BYTES = 2 * 1024 * 1024;
     const MAX_IMAGE_SIDE = 1200;
 
-    async function toWebp(file) {
+    async function toWebp(file, maxSide) {
       const bitmap = await createImageBitmap(file).catch(() => {
         throw new Error('Gambar tidak bisa dibaca. Gunakan PNG, JPG, atau WebP');
       });
-      const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -1114,7 +1166,7 @@
     }
 
     // # Unggah gambar
-    async function uploadFile(input, onDone) {
+    async function uploadFile(input, onDone, maxSide = MAX_IMAGE_SIDE) {
       const file = input.files[0];
       if (!file) return;
       try {
@@ -1122,7 +1174,7 @@
         const res = await fetch('/api/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'image/webp' },
-          body: await toWebp(file)
+          body: await toWebp(file, maxSide)
         });
         const { url, error } = await res.json();
         if (!url) throw new Error(error || 'Gambar gagal diunggah');
@@ -1162,8 +1214,8 @@
     }
 
     // # Tombol dan input file
-    const ACTIONS = { createPost, saveMenuConfig, saveTheme, saveSeo, saveProfile };
-    const UPLOADS = { uploadLogo, uploadAvatar };
+    const ACTIONS = { createPost, saveMenuConfig, saveTheme, removeBackground, saveSeo, saveProfile };
+    const UPLOADS = { uploadLogo, uploadAvatar, uploadBackground };
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action], [data-delete-post]');
       if (!btn) return;
