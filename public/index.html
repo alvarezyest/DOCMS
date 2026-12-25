@@ -747,6 +747,45 @@
       .term-caret { animation: none; }
     }
 
+    /* # Animasi Natal (selalu berlatar gelap agar salju terlihat di semua tema) */
+    .term-body:has(.xmas) { height: auto; padding: 0; }
+
+    .xmas { background: #0b1020; color: #e2e8f0; container-type: inline-size; }
+
+    .xmas-art {
+      margin: 0;
+      padding: 8px 0 4px;
+      width: max-content;
+      margin-inline: auto;
+      font-family: inherit;
+      /* 76 kolom monospace harus muat selebar terminal */
+      font-size: min(0.74rem, 2.1cqw);
+      line-height: 1.2;
+      white-space: pre;
+    }
+
+    .xmas-stop {
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 2px 10px 8px;
+      background: transparent;
+      font: inherit;
+      color: #67e8f9;
+      cursor: pointer;
+    }
+
+    .xmas-g { color: #22c55e; }
+    .xmas-l { color: #4ade80; }
+    .xmas-r { color: #f87171; }
+    .xmas-y { color: #fde047; }
+    .xmas-c { color: #67e8f9; }
+    .xmas-w { color: #f8fafc; }
+    .xmas-b { color: #d97706; }
+    .xmas-m { color: #f0abfc; }
+    .xmas-s { color: #fdba74; }
+    .xmas-d { color: #64748b; }
+
     .work-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
@@ -1640,10 +1679,11 @@
         waGreeting: 'Halo, saya {name} ({email}).',
         waPurpose: 'Kepentingan: {purpose}',
         termHint: "ketik 'help' untuk mencoba",
-        termHelp: 'perintah: whoami  skills  projects  contact  ls  cd <halaman>  date  echo  clear',
+        termHelp: 'perintah: whoami  skills  projects  contact  ls  cd <halaman>  date  echo  natal  clear',
         termTip: 'tip: ↑ untuk riwayat, Tab untuk melengkapi',
         termNoData: '{cmd}: belum ada data',
         termInput: 'Perintah terminal',
+        xmasText: 'Selamat Natal & Tahun Baru',
         langLabel: 'Bahasa',
         categories: {}
       },
@@ -1675,10 +1715,11 @@
         waGreeting: "Hi, I'm {name} ({email}).",
         waPurpose: 'Purpose: {purpose}',
         termHint: "type 'help' to try it",
-        termHelp: 'commands: whoami  skills  projects  contact  ls  cd <page>  date  echo  clear',
+        termHelp: 'commands: whoami  skills  projects  contact  ls  cd <page>  date  echo  natal  clear',
         termTip: 'tip: ↑ for history, Tab to complete',
         termNoData: '{cmd}: no data yet',
         termInput: 'Terminal command',
+        xmasText: 'Merry Christmas & Happy New Year',
         langLabel: 'Language',
         categories: { 'Desain UI': 'UI Design', Umum: 'General' }
       }
@@ -2085,12 +2126,195 @@
           return [out(`${(state.profile.name || 'user').split(' ')[0].toLowerCase()} is not in the sudoers file. This incident will be reported.`, 'term-err')];
         case 'clear':
           return 'clear';
+        case 'natal':
+          return 'natal';
         default:
           return [out(`bash: ${cmd}: command not found`, 'term-err')];
       }
     }
 
-    const TERM_COMMANDS = ['help', 'whoami', 'skills', 'projects', 'contact', 'ls', 'cd', 'date', 'echo', 'clear'];
+    const TERM_COMMANDS = ['help', 'whoami', 'skills', 'projects', 'contact', 'ls', 'cd', 'date', 'echo', 'natal', 'clear'];
+
+    // # Animasi Natal
+    // Setiap baris disusun dari potongan [teks, warna]
+    const XMAS_WIDTH = 76;
+    const XMAS_SKY = 11;    // baris langit tempat kereta terbang
+    const XMAS_HEIGHT = 20; // langit + hutan
+
+    // [kolom tengah, lebar tiap baris daun]. Lapisan yang melebar-menyempit membentuk cemara
+    const XMAS_BIG = [1, 2, 3, 2, 3, 4, 5];
+    const XMAS_MID = [1, 2, 3, 2, 3, 4];
+    const XMAS_SMALL = [1, 2, 3];
+    const XMAS_FOREST = [
+      [5, XMAS_BIG], [14, XMAS_SMALL], [22, XMAS_MID], [32, XMAS_SMALL],
+      [42, XMAS_BIG], [53, XMAS_MID], [61, XMAS_SMALL], [70, XMAS_BIG]
+    ];
+
+    // Sprite digambar per baris sebagai potongan [kolom, teks, warna]; semua menghadap kiri
+    function xmasDeer(at, step) {
+      const legs = step % 2 ? '|\\   |\\' : '/\\   /\\';
+      return [
+        [2, [[at + 2, '\\\\//', 'b']]],
+        [3, [[at + 2, '_\\/', 'b']]],
+        [4, [[at, '@', 'r'], [at + 1, '__o\\', 'b']]],
+        [5, [[at + 4, '\\\\_____', 'b']]],
+        [6, [[at + 5, '\\     )~', 'b']]],
+        [7, [[at + (step % 2 ? 6 : 5), legs, 'b']]]
+      ];
+    }
+
+    function xmasSanta(at, step) {
+      const s = (col, text, color) => [at + col, text, color];
+      // tangan melambai
+      const hand = step % 2 ? [[4, [s(1, '_', 'w')]], [5, [s(2, '\\\\', 'r')]]] : [[4, [s(2, 'o', 'w')]], [5, [s(3, '\\', 'r')]]];
+      return [
+        [0, [s(9, '()', 'w')]],
+        [1, [s(8, '/  \\', 'r')]],
+        [2, [s(6, '_/    \\_', 'r')]],
+        [3, [s(5, '(________)', 'w'), s(23, '_\\/_', 'y')]],
+        [4, [s(5, '{ ^ ', 's'), s(9, 'O', 'r'), s(10, ' ^ }', 's'), s(20, '__/    \\__', 'g')]],
+        [5, [s(4, '{{\\~~~~~~/}}', 'w'), s(19, '| [+]  [#] |', 'g')]],
+        [6, [s(1, '.--', 'y'), s(4, '{{{{{}}}}}}}', 'w'), s(16, '-------------------.', 'y')]],
+        [7, [s(1, '|', 'r'), s(5, '\\\\\\\\////', 'w'), s(34, '|', 'r')]],
+        [8, [s(2, '\\_____', 'r'), s(8, '\\/', 'w'), s(10, '________________________/', 'r')]],
+        [9, [s(0, '\'==o========================o==\'', 'y')]],
+        ...hand
+      ];
+    }
+
+    const XMAS_SPRITE = 64;
+
+    // Bulan sabit di pojok kanan atas; kereta lewat di depannya
+    const XMAS_MOON = ['   _..._', " .'  .-'", '/   /', '|   |', '\\   \\', " '.  '-._", "   '-...-'"]
+      .map((text, row) => [row, [[text.search(/\S/), text.trim(), 'y']]]);
+
+    function xmasRow(width) {
+      return Array.from({ length: width }, () => [' ']);
+    }
+
+    // Menimpa sel; rentang dari huruf pertama sampai terakhir menutupi salju di belakangnya
+    function xmasDraw(grid, parts, x) {
+      parts.forEach(([row, pieces]) => {
+        const cells = new Map();
+        pieces.forEach(([col, text, color]) => Array.from(text).forEach((ch, i) => cells.set(col + i, [ch, color])));
+        const cols = [...cells.keys()];
+        if (!cols.length || !grid[row]) return;
+        for (let c = Math.min(...cols); c <= Math.max(...cols); c++) {
+          if (x + c >= 0 && x + c < XMAS_WIDTH) grid[row][x + c] = cells.get(c) || [' '];
+        }
+      });
+    }
+
+    // Salju tiga lapis: makin dekat makin besar dan cepat, sambil bergoyang tertiup angin
+    function xmasSnowfall(grid, frame) {
+      const layers = [
+        { ch: '.', color: 'd', every: 6, rare: 23, seed: 11 },
+        { ch: '+', color: 'w', every: 4, rare: 67, seed: 29 },
+        { ch: '*', color: 'w', every: 2, rare: 71, seed: 47 }
+      ];
+      layers.forEach(({ ch, color, every, rare, seed }) => {
+        const fall = Math.floor(frame / every);
+        grid.forEach((row, y) => {
+          const sway = Math.round(Math.sin((y - fall) / 3 + seed));
+          for (let x = 0; x < XMAS_WIDTH; x++) {
+            let h = Math.imul(x + sway + seed * 101, 374761393) ^ Math.imul(y - fall, 668265263);
+            h = Math.imul(h ^ (h >>> 13), 1274126177);
+            if (((h ^ (h >>> 16)) >>> 0) % rare === 0) row[x] = [ch, color];
+          }
+        });
+      });
+    }
+
+    function xmasForest(grid, frame) {
+      const palette = ['r', 'y', 'c', 'm'];
+      XMAS_FOREST.forEach(([center, tiers], n) => {
+        const top = XMAS_HEIGHT - tiers.length - 2;
+        const parts = [[top, [[center, '*', 'y']]]];
+        tiers.forEach((half, i) => {
+          const pieces = [[center - half, '/', 'g'], [center + half, '\\', 'g']];
+          for (let d = 1 - half; d < half; d++) {
+            const lit = (Math.abs(d) + i) % 3 === 1;
+            pieces.push([center + d, lit ? 'o' : '^', lit ? palette[(n + i + Math.abs(d) + frame) % palette.length] : 'g']);
+          }
+          parts.push([top + 1 + i, pieces]);
+        });
+        parts.push([XMAS_HEIGHT - 1, [[center - 1, '| |', 'b']]]);
+        xmasDraw(grid, parts, 0);
+      });
+    }
+
+    function xmasFrame(frame) {
+      const slow = frame >> 2;
+      const step = frame >> 2;
+      const grid = Array.from({ length: XMAS_HEIGHT }, () => xmasRow(XMAS_WIDTH));
+      xmasSnowfall(grid, frame);
+      xmasDraw(grid, XMAS_MOON, 64);
+      xmasForest(grid, slow);
+
+      // Masuk dari kanan, keluar di kiri, naik-turun pelan
+      const travel = XMAS_WIDTH + XMAS_SPRITE;
+      const x = XMAS_WIDTH - ((frame + XMAS_SPRITE + 6) % travel);
+      const bob = (frame >> 3) % 2;
+      const rein = [[6, [[13, '-------', 'y'], [28, '-----', 'y']]]];
+      const sprite = [...rein, ...xmasDeer(0, step), ...xmasDeer(15, step + 1), ...xmasSanta(32, step >> 1)];
+      // Gabungkan potongan per baris agar tiap baris digambar sekali
+      const rows = new Map();
+      sprite.forEach(([row, pieces]) => rows.set(row + bob, [...(rows.get(row + bob) || []), ...pieces]));
+      xmasDraw(grid.slice(0, XMAS_SKY), [...rows], x);
+
+      // Tumpukan salju di tanah
+      grid.push(Array.from({ length: XMAS_WIDTH }, (_, i) => ['~^~~~^^~'[i % 8], 'w']));
+
+      return grid.map((row) => {
+        let html = '';
+        for (let i = 0; i < row.length;) {
+          const color = row[i][1];
+          let text = '';
+          while (i < row.length && row[i][1] === color) text += row[i++][0];
+          html += color ? `<span class="xmas-${color}">${escapeHtml(text)}</span>` : escapeHtml(text);
+        }
+        return html;
+      }).join('\n');
+    }
+
+    // Selesai (resolve) saat dihentikan, pindah halaman, atau langsung bila animasi dimatikan
+    function playXmas(body, still, alive) {
+      body.innerHTML = `<div class="xmas"><pre class="xmas-art" aria-hidden="true"></pre></div>`;
+      const box = body.firstChild;
+      const art = box.firstChild;
+      art.innerHTML = xmasFrame(0);
+      if (still) {
+        box.insertAdjacentHTML('beforeend', `<div class="xmas-stop">${escapeHtml(t('xmasText'))}</div>`);
+        return Promise.resolve();
+      }
+      box.insertAdjacentHTML('beforeend', `<button type="button" class="xmas-stop">${escapeHtml(t('xmasText'))}</button>`);
+
+      return new Promise((resolve) => {
+        let frame = 0;
+        const end = () => {
+          clearInterval(timer);
+          document.removeEventListener('keydown', onKey);
+          resolve();
+        };
+        const stop = () => {
+          body.innerHTML = '<div class="term-line term-dim">^C</div>';
+          fitPage();
+          end();
+        };
+        const onKey = (e) => {
+          if (!alive()) return end();
+          const typing = e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]');
+          // Jangan rebut Ctrl+C saat pengunjung sedang menyalin teks
+          if (e.ctrlKey && e.key.toLowerCase() === 'c' && !typing && !String(window.getSelection())) stop();
+        };
+        const timer = setInterval(() => {
+          if (!alive() || !box.isConnected) return end();
+          art.innerHTML = xmasFrame(++frame);
+        }, 120);
+        document.addEventListener('keydown', onKey);
+        box.querySelector('button').addEventListener('click', stop);
+      });
+    }
 
     async function runTerminal(el, data, gen) {
       const body = el.querySelector('.term-body');
@@ -2112,11 +2336,15 @@
           body.innerHTML = '';
           return;
         }
+        if (result === 'natal') return playXmas(body, instant, alive);
         result.forEach((r) => addLine(escapeHtml(r.text), r.cls));
       };
 
       // # Intro otomatis
-      const intro = Array.isArray(data.intro) ? data.intro : ['whoami', 'skills', 'ls'];
+      // Di Home, terminal langsung memutar animasi Natal
+      const isHome = state.currentSlug === 'home';
+      const intro = isHome ? [] : Array.isArray(data.intro) ? data.intro : ['whoami', 'skills', 'ls'];
+      if (isHome) await printResult('natal');
       for (const cmd of intro) {
         if (!alive()) return;
         const line = addLine(`${termPromptHTML()} <span class="cmd"></span><span class="term-caret"></span>`);
@@ -2133,7 +2361,7 @@
           await sleep(220);
         }
         line.querySelector('.term-caret').remove();
-        printResult(termCommand(cmd));
+        await printResult(termCommand(cmd));
         if (!instant) await sleep(450);
       }
       if (!alive()) return;
@@ -2154,14 +2382,15 @@
         input.autocomplete = 'off';
         row.appendChild(input);
 
-        input.addEventListener('keydown', (e) => {
+        input.addEventListener('keydown', async (e) => {
           if (e.key === 'Enter') {
             const value = input.value;
             row.classList.remove('term-input-row');
             row.innerHTML = `${termPromptHTML()} ${escapeHtml(value)}`;
             if (value.trim()) history.push(value);
             histPos = history.length;
-            printResult(termCommand(value));
+            const done = printResult(termCommand(value));
+            if (done) { fitPage(); await done; }
             if (alive()) newInputRow().focus({ preventScroll: true });
           } else if (e.key === 'ArrowUp' && history.length) {
             e.preventDefault();
