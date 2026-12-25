@@ -222,7 +222,7 @@
       animation: fx-fluid 24s ease-in-out infinite alternate-reverse;
     }
 
-    /* # Bubble dan soda: satu ubin naik setinggi dirinya lalu berulang */
+    /* # Bubble dan soda */
     :root[data-fx="bubble"][data-theme] body::before,
     :root[data-fx="bubble"][data-theme] body::after,
     :root[data-fx="soda"][data-theme] body::before,
@@ -747,7 +747,7 @@
       .term-caret { animation: none; }
     }
 
-    /* # Animasi Natal (selalu berlatar gelap agar salju terlihat di semua tema) */
+    /* # Animasi Natal */
     .term-body:has(.xmas) { height: auto; padding: 0; }
 
     .xmas { background: #0b1020; color: #e2e8f0; container-type: inline-size; }
@@ -758,7 +758,7 @@
       width: max-content;
       margin-inline: auto;
       font-family: inherit;
-      /* 76 kolom monospace harus muat selebar terminal */
+      /* # Muat 76 kolom */
       font-size: min(0.74rem, 2.1cqw);
       line-height: 1.2;
       white-space: pre;
@@ -1828,7 +1828,7 @@
       }).catch(() => {});
     }
 
-    // Judul dan deskripsi per halaman; harus sama dengan yang dikirim server (seo.js)
+    // # SEO per halaman
     function applySeo() {
       const seo = localize(state.seo);
       const siteName = seo.author || 'DOCMS';
@@ -2148,12 +2148,12 @@
     const TERM_COMMANDS = ['help', 'whoami', 'skills', 'projects', 'contact', 'ls', 'cd', 'date', 'echo', 'natal', 'clear'];
 
     // # Animasi Natal
-    // Setiap baris disusun dari potongan [teks, warna]
+    // # Format: [teks, warna]
     const XMAS_WIDTH = 76;
-    const XMAS_SKY = 11;    // baris langit tempat kereta terbang
-    const XMAS_HEIGHT = 20; // langit + hutan
+    const XMAS_SKY = 11;    // # Baris langit
+    const XMAS_HEIGHT = 20; // # Langit dan hutan
 
-    // [kolom tengah, lebar tiap baris daun]. Lapisan yang melebar-menyempit membentuk cemara
+    // # Cemara
     const XMAS_BIG = [1, 2, 3, 2, 3, 4, 5];
     const XMAS_MID = [1, 2, 3, 2, 3, 4];
     const XMAS_SMALL = [1, 2, 3];
@@ -2162,7 +2162,7 @@
       [42, XMAS_BIG], [53, XMAS_MID], [61, XMAS_SMALL], [70, XMAS_BIG]
     ];
 
-    // Sprite digambar per baris sebagai potongan [kolom, teks, warna]; semua menghadap kiri
+    // # Sprite
     function xmasDeer(at, step) {
       const legs = step % 2 ? '|\\   |\\' : '/\\   /\\';
       return [
@@ -2177,7 +2177,7 @@
 
     function xmasSanta(at, step) {
       const s = (col, text, color) => [at + col, text, color];
-      // tangan melambai
+      // # Lambaian
       const hand = step % 2 ? [[4, [s(1, '_', 'w')]], [5, [s(2, '\\\\', 'r')]]] : [[4, [s(2, 'o', 'w')]], [5, [s(3, '\\', 'r')]]];
       return [
         [0, [s(9, '()', 'w')]],
@@ -2196,7 +2196,7 @@
 
     const XMAS_SPRITE = 64;
 
-    // Bulan sabit di pojok kanan atas; kereta lewat di depannya
+    // # Bulan
     const XMAS_MOON = ['   _..._', " .'  .-'", '/   /', '|   |', '\\   \\', " '.  '-._", "   '-...-'"]
       .map((text, row) => [row, [[text.search(/\S/), text.trim(), 'y']]]);
 
@@ -2204,7 +2204,7 @@
       return Array.from({ length: width }, () => [' ']);
     }
 
-    // Menimpa sel; rentang dari huruf pertama sampai terakhir menutupi salju di belakangnya
+    // # Timpa sel
     function xmasDraw(grid, parts, x) {
       parts.forEach(([row, pieces]) => {
         const cells = new Map();
@@ -2217,7 +2217,7 @@
       });
     }
 
-    // Salju tiga lapis: makin dekat makin besar dan cepat, sambil bergoyang tertiup angin
+    // # Salju
     function xmasSnowfall(grid, frame) {
       const layers = [
         { ch: '.', color: 'd', every: 6, rare: 23, seed: 11 },
@@ -2263,18 +2263,18 @@
       xmasDraw(grid, XMAS_MOON, 64);
       xmasForest(grid, slow);
 
-      // Masuk dari kanan, keluar di kiri, naik-turun pelan
+      // # Gerak kereta
       const travel = XMAS_WIDTH + XMAS_SPRITE;
       const x = XMAS_WIDTH - ((frame + XMAS_SPRITE + 6) % travel);
       const bob = (frame >> 3) % 2;
       const rein = [[6, [[13, '-------', 'y'], [28, '-----', 'y']]]];
       const sprite = [...rein, ...xmasDeer(0, step), ...xmasDeer(15, step + 1), ...xmasSanta(32, step >> 1)];
-      // Gabungkan potongan per baris agar tiap baris digambar sekali
+      // # Gabung per baris
       const rows = new Map();
       sprite.forEach(([row, pieces]) => rows.set(row + bob, [...(rows.get(row + bob) || []), ...pieces]));
       xmasDraw(grid.slice(0, XMAS_SKY), [...rows], x);
 
-      // Tumpukan salju di tanah
+      // # Tumpukan salju
       grid.push(Array.from({ length: XMAS_WIDTH }, (_, i) => ['~^~~~^^~'[i % 8], 'w']));
 
       return grid.map((row) => {
@@ -2289,7 +2289,7 @@
       }).join('\n');
     }
 
-    // Selesai (resolve) saat dihentikan, pindah halaman, atau langsung bila animasi dimatikan
+    // # Putar animasi
     function playXmas(body, still, alive) {
       body.innerHTML = `<div class="xmas"><pre class="xmas-art" aria-hidden="true"></pre></div>`;
       const box = body.firstChild;
@@ -2316,7 +2316,7 @@
         const onKey = (e) => {
           if (!alive()) return end();
           const typing = e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]');
-          // Jangan rebut Ctrl+C saat pengunjung sedang menyalin teks
+          // # Biarkan salin teks
           if (e.ctrlKey && e.key.toLowerCase() === 'c' && !typing && !String(window.getSelection())) stop();
         };
         const timer = setInterval(() => {
@@ -2353,7 +2353,6 @@
       };
 
       // # Intro otomatis
-      // Di Home, terminal langsung memutar animasi Natal
       const isHome = state.currentSlug === 'home';
       const intro = isHome ? [] : Array.isArray(data.intro) ? data.intro : ['whoami', 'skills', 'ls'];
       if (isHome) await printResult('natal');

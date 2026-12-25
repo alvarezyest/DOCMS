@@ -20,7 +20,7 @@ node server.js
   node reset-password.js
   ```
   Semua sesi login yang lama otomatis berakhir.
-- Sesi berlaku 7 hari. Setelah 5 kali salah password, login dari alamat IP yang sama dikunci 15 menit.
+- Admin yang tidak aktif selama 3 jam otomatis logout. Selama aktif, sesi berlaku paling lama 7 hari sejak login. Setelah 5 kali salah password, login dari alamat IP yang sama dikunci 15 menit.
 - Tombol **Mode Edit Halaman** di website hanya muncul untuk admin yang sudah login.
 
 ## Keamanan

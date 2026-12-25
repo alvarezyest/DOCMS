@@ -18,12 +18,16 @@ db.exec(`
 
 const COOKIE_NAME = 'cms_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_IDLE_MS = 3 * 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_FAILED_LOGINS = 5;
 const LOCKOUT_MS = 15 * 60 * 1000;
 const SCRYPT = { N: 16384, r: 8, p: 1 };
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+
+// # Batasi sesi lama
+db.prepare('UPDATE sessions SET expires_at = MIN(expires_at, ?)').run(Date.now() + SESSION_IDLE_MS);
 
 // # Password
 function getPasswordRecord() {
@@ -78,7 +82,7 @@ function createSession() {
   db.prepare('INSERT INTO sessions (token_hash, created_at, expires_at) VALUES (?, ?, ?)').run(
     sha256(token),
     now,
-    now + SESSION_TTL_MS
+    now + SESSION_IDLE_MS
   );
   return token;
 }
@@ -86,8 +90,16 @@ function createSession() {
 function isAuthenticated(req) {
   const token = parseCookies(req)[COOKIE_NAME];
   if (!token) return false;
-  const row = db.prepare('SELECT expires_at FROM sessions WHERE token_hash = ?').get(sha256(token));
-  return Boolean(row && row.expires_at > Date.now());
+  const hash = sha256(token);
+  const row = db.prepare('SELECT created_at, expires_at FROM sessions WHERE token_hash = ?').get(hash);
+  const now = Date.now();
+  if (!row || row.expires_at <= now) return false;
+  // # Perpanjang sesi
+  const expires = Math.min(now + SESSION_IDLE_MS, row.created_at + SESSION_TTL_MS);
+  if (expires - row.expires_at >= 60 * 1000) {
+    db.prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?').run(expires, hash);
+  }
+  return true;
 }
 
 function destroySession(req) {
@@ -171,6 +183,7 @@ function sameOrigin(req) {
 
 module.exports = {
   MIN_PASSWORD_LENGTH,
+  SESSION_IDLE_MS,
   hasPassword,
   validatePassword,
   setPassword,

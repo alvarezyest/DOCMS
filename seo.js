@@ -1,12 +1,12 @@
-// # Data untuk mesin pencari (Google)
+// # SEO
 const LANGS = ['id', 'en'];
-// Kode Google Search Console; kolom di Dashboard → SEO menggantikannya bila diisi
+// # Verifikasi Google
 const GOOGLE_VERIFICATION = '89j0bcb_CtVDX3cmBzwBrLSg4CggqDIU0B3o8ENP0XA';
 
 const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// Alamat situs dari request; SITE_URL bisa dipakai bila proxy mengirim host yang salah
+// # Alamat situs
 function siteBase(req) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
   const host = String(req.headers.host || '');
@@ -54,7 +54,7 @@ function pageMeta(db, seoConfig, pathname, lang) {
   return meta;
 }
 
-// Isi judul, deskripsi, canonical, dan Open Graph langsung di HTML dari server
+// # Tag SEO
 function applySeoTags(html, { db, seo, req, url }) {
   const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'id';
   const meta = pageMeta(db, seo, url.pathname, lang);
@@ -73,7 +73,7 @@ function applySeoTags(html, { db, seo, req, url }) {
   ];
   if (seo.ogImage) tags.push(`<meta property="og:image" content="${escapeHtml(new URL(seo.ogImage, base).href)}">`);
 
-  // Boleh ditempel kodenya saja atau seluruh tag <meta> dari Search Console
+  // # Kode atau tag meta
   const code = String(seo.googleVerification || GOOGLE_VERIFICATION).trim();
   const token = (code.match(/content=["']([^"']+)["']/) || [null, code])[1].replace(/^google-site-verification=/, '');
   if (token) tags.push(`<meta name="google-site-verification" content="${escapeHtml(token)}">`);
@@ -95,7 +95,7 @@ function robotsTxt(req) {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteBase(req)}/sitemap.xml\n`;
 }
 
-// Hanya halaman publik dan artikel yang sudah terbit
+// # Sitemap
 function sitemapXml(db, req) {
   const base = siteBase(req);
   const entries = [

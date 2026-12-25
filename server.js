@@ -119,6 +119,17 @@ function renderHtml(filePath) {
     .replace('<meta name="theme-color" content="#5fd8d2">', `<meta name="theme-color" content="${THEMES[theme]}">`);
 }
 
+// # Logout otomatis
+const IDLE_SCRIPT = fs
+  .readFileSync(path.join(__dirname, 'idle-logout.js'), 'utf8')
+  .replace(/\r\n/g, '\n')
+  .replace('__IDLE_MS__', auth.SESSION_IDLE_MS);
+
+function addIdleScript(html) {
+  const end = html.lastIndexOf('</body>');
+  return `${html.slice(0, end)}<script>${IDLE_SCRIPT}</script>\n${html.slice(end)}`;
+}
+
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -259,6 +270,11 @@ const server = http.createServer(async (req, res) => {
     if (method === 'POST' && pathname === '/api/logout') {
       auth.destroySession(req);
       res.setHeader('Set-Cookie', auth.clearCookie(req));
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // # Admin aktif
+    if (method === 'POST' && pathname === '/api/touch') {
       return sendJson(res, 200, { ok: true });
     }
 
@@ -525,6 +541,7 @@ const server = http.createServer(async (req, res) => {
         } else {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }
+        if (authed && filePath !== path.join(PUBLIC_DIR, 'login.html')) html = addIdleScript(html);
         res.writeHead(200, {
           'Content-Type': MIME_TYPES[ext],
           'Content-Security-Policy': htmlPolicy(html),
