@@ -1828,10 +1828,21 @@
       }).catch(() => {});
     }
 
+    // Judul dan deskripsi per halaman; harus sama dengan yang dikirim server (seo.js)
     function applySeo() {
       const seo = localize(state.seo);
-      document.title = seo.metaTitle || 'Doni Ramdhani';
-      document.getElementById('seo-desc').content = seo.metaDescription || '';
+      const siteName = seo.author || 'DOCMS';
+      const post = state.currentSlug === 'blog' && state.blogPost && state.posts.find((p) => p.slug === state.blogPost);
+      const page = state.currentSlug !== 'home' && state.pages[state.currentSlug];
+      const heading = post ? localize(post).title : page && page.title;
+      document.title = heading ? `${heading} — ${siteName}` : seo.metaTitle || siteName;
+      document.getElementById('seo-desc').content = (post && localize(post).excerpt) || seo.metaDescription || '';
+      const canonical = document.getElementById('seo-canonical');
+      if (canonical) {
+        const url = new URL(post ? blogUrl({ post: post.slug }) : siteUrl(pageUrl(state.currentSlug)), canonical.href);
+        url.searchParams.delete('edit');
+        canonical.href = url.href;
+      }
       document.getElementById('seo-keys').content = seo.keywords || '';
     }
 
@@ -2030,6 +2041,7 @@
       if (activeTab) tabs.scrollLeft = activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2;
 
       startTerminals(card, page);
+      applySeo();
       fitPage();
       if (!state.editMode) card.scrollTop = 0;
       card.querySelectorAll('img').forEach((img) => img.addEventListener('load', fitPage));

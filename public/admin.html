@@ -805,6 +805,10 @@
               <label>Author</label>
               <input type="text" id="seo-author">
             </div>
+            <div class="form-group">
+              <label>Kode verifikasi Google Search Console</label>
+              <input type="text" id="seo-google" placeholder="Tempel tag meta atau kodenya saja">
+            </div>
           </div>
           <div style="margin-top:16px;">
             <button class="btn btn-dark" data-action="saveSeo">Simpan SEO</button>
@@ -1206,6 +1210,7 @@
       document.getElementById('seo-meta-desc').value = s.metaDescription || '';
       document.getElementById('seo-keywords').value = s.keywords || '';
       document.getElementById('seo-author').value = s.author || '';
+      document.getElementById('seo-google').value = s.googleVerification || '';
     }
 
     async function saveSeo() {
@@ -1213,7 +1218,8 @@
         metaTitle: document.getElementById('seo-meta-title').value,
         metaDescription: document.getElementById('seo-meta-desc').value,
         keywords: document.getElementById('seo-keywords').value,
-        author: document.getElementById('seo-author').value
+        author: document.getElementById('seo-author').value,
+        googleVerification: document.getElementById('seo-google').value.trim()
       });
       showToast('Pengaturan SEO disimpan');
     }

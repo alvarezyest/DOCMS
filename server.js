@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const { db, uploadDir } = require('./db');
 const auth = require('./auth');
 const { setSecurityHeaders, htmlPolicy, isWebp } = require('./security');
+const { applySeoTags, robotsTxt, sitemapXml } = require('./seo');
 
 const MAX_JSON_BYTES = 1024 * 1024;
 const MAX_PUBLIC_BYTES = 8 * 1024;
@@ -476,6 +477,13 @@ const server = http.createServer(async (req, res) => {
       return fs.createReadStream(file).pipe(res);
     }
 
+    // # Mesin pencari
+    if ((method === 'GET' || method === 'HEAD') && (pathname === '/robots.txt' || pathname === '/sitemap.xml')) {
+      const xml = pathname === '/sitemap.xml';
+      res.writeHead(200, { 'Content-Type': `${xml ? 'application/xml' : 'text/plain'}; charset=utf-8` });
+      return res.end(xml ? sitemapXml(db, req) : robotsTxt(req));
+    }
+
     // # File statis
     let filePath;
     if (pathname === '/admin' || pathname === '/admin/' || pathname === '/admin.html') {
@@ -511,7 +519,12 @@ const server = http.createServer(async (req, res) => {
       if (ext === '.html') {
         const isAdminPage = filePath === path.join(PUBLIC_DIR, 'admin.html');
         if (isAdminPage && !authed) return redirect(res, '/login');
-        const html = renderHtml(filePath);
+        let html = renderHtml(filePath);
+        if (filePath === path.join(PUBLIC_DIR, 'index.html')) {
+          html = applySeoTags(html, { db, seo: getSetting('seo_config'), req, url: parsedUrl });
+        } else {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
         res.writeHead(200, {
           'Content-Type': MIME_TYPES[ext],
           'Content-Security-Policy': htmlPolicy(html),
