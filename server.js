@@ -97,7 +97,7 @@ function getBackground() {
 }
 
 // # Jenis latar
-const BG_ANIMATIONS = ['fluid', 'bubble', 'soda'];
+const BG_ANIMATIONS = ['fluid', 'bubble', 'soda', 'snow'];
 const BG_TYPES = ['theme', 'image', ...BG_ANIMATIONS];
 
 function getBgType() {

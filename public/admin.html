@@ -404,7 +404,7 @@
     .theme-view.white { background: #f4f5f7; }
 
     /* # Jenis latar */
-    .bg-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+    .bg-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
     .bg-picker label { align-items: stretch; padding: 10px; text-align: center; font-size: 0.8rem; }
     .bg-view {
       position: relative;
@@ -452,8 +452,22 @@
         radial-gradient(circle 2.5px at 42px 70px, #fff 70%, transparent);
       animation-duration: 2.5s;
     }
+    .bg-view.snow { background: linear-gradient(#3f93ad, #9ad6de); }
+    .bg-view.snow::before {
+      content: '';
+      position: absolute;
+      inset: -90px 0 0;
+      background-size: 60px 90px;
+      background-image:
+        radial-gradient(circle 2.5px at 10px 14px, #fff 70%, transparent),
+        radial-gradient(circle 1.5px at 42px 34px, #fff 70%, transparent),
+        radial-gradient(circle 3px at 24px 58px, #fff 70%, transparent),
+        radial-gradient(circle 2px at 50px 76px, #fff 70%, transparent);
+      animation: bg-fall 4s linear infinite;
+    }
     @keyframes bg-spin { to { transform: rotate(360deg); } }
     @keyframes bg-rise { to { transform: translateY(-90px); } }
+    @keyframes bg-fall { to { transform: translateY(90px); } }
     @media (prefers-reduced-motion: reduce) {
       .bg-view::before, .bg-view::after { animation: none !important; }
     }
@@ -762,8 +776,9 @@
             <label><input type="radio" name="bg-type" value="fluid"><span class="bg-view fluid"></span>Fluid</label>
             <label><input type="radio" name="bg-type" value="bubble"><span class="bg-view bubble"></span>Bubble</label>
             <label><input type="radio" name="bg-type" value="soda"><span class="bg-view soda"></span>Soda</label>
+            <label><input type="radio" name="bg-type" value="snow"><span class="bg-view snow"></span>Snow</label>
           </fieldset>
-          <p class="hint" style="margin-top:8px;">Warna animasi Fluid, Bubble, dan Soda mengikuti tema yang dipilih.</p>
+          <p class="hint" style="margin-top:8px;">Warna animasi Fluid, Bubble, Soda, dan Snow mengikuti tema yang dipilih.</p>
           <div class="bg-row" id="bg-row">
             <div class="bg-preview" id="bg-preview"></div>
             <div class="form-group">

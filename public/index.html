@@ -267,12 +267,49 @@
         radial-gradient(circle 2.5px at 35px 275px, var(--fx-rim) 70%, transparent);
     }
 
+    /* # Snow */
+    :root[data-fx="snow"] { --snow: #ffffff; --fx-base: linear-gradient(180deg, #5fb4c9, #8fd3dc 55%, #dff6f7); }
+    :root[data-fx="snow"][data-theme="dark"] { --snow: rgba(235, 250, 255, 0.85); --fx-base: linear-gradient(180deg, #04121a, #0a2a36 65%, #16414d); }
+    :root[data-fx="snow"][data-theme="white"] { --snow: #94a9c4; --fx-base: linear-gradient(180deg, #ffffff, #eef2f8); }
+    :root[data-fx="snow"][data-theme] body::before,
+    :root[data-fx="snow"][data-theme] body::after {
+      inset: calc(-1 * var(--fall)) -40px 0 -40px;
+      background-size: var(--tile-w) var(--fall);
+      animation: fx-fall var(--speed) linear infinite, fx-sway var(--sway) ease-in-out infinite alternate;
+    }
+    :root[data-fx="snow"][data-theme] body::before {
+      --fall: 600px; --tile-w: 340px; --speed: 22s; --sway: 6s;
+      opacity: 0.75;
+      background-image:
+        radial-gradient(circle 2.5px at 30px 40px, var(--snow) 50%, transparent),
+        radial-gradient(circle 2px at 190px 95px, var(--snow) 50%, transparent),
+        radial-gradient(circle 3px at 110px 180px, var(--snow) 50%, transparent),
+        radial-gradient(circle 1.5px at 290px 230px, var(--snow) 50%, transparent),
+        radial-gradient(circle 2.5px at 60px 310px, var(--snow) 50%, transparent),
+        radial-gradient(circle 2px at 230px 370px, var(--snow) 50%, transparent),
+        radial-gradient(circle 3px at 150px 450px, var(--snow) 50%, transparent),
+        radial-gradient(circle 1.5px at 320px 510px, var(--snow) 50%, transparent),
+        radial-gradient(circle 2px at 85px 560px, var(--snow) 50%, transparent);
+    }
+    :root[data-fx="snow"][data-theme] body::after {
+      --fall: 800px; --tile-w: 520px; --speed: 13s; --sway: 4s;
+      background-image:
+        radial-gradient(circle 5px at 60px 80px, var(--snow) 50%, transparent),
+        radial-gradient(circle 4px at 360px 170px, var(--snow) 50%, transparent),
+        radial-gradient(circle 6px at 210px 290px, var(--snow) 50%, transparent),
+        radial-gradient(circle 3.5px at 470px 380px, var(--snow) 50%, transparent),
+        radial-gradient(circle 5px at 110px 500px, var(--snow) 50%, transparent),
+        radial-gradient(circle 4px at 310px 610px, var(--snow) 50%, transparent),
+        radial-gradient(circle 6px at 440px 730px, var(--snow) 50%, transparent);
+    }
+
     @keyframes fx-fluid {
       0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
       50%  { transform: translate(9vmax, 5vmax) rotate(80deg) scale(1.1); }
       100% { transform: translate(-4vmax, 10vmax) rotate(170deg) scale(0.95); }
     }
     @keyframes fx-rise { to { transform: translateY(calc(-1 * var(--rise))); } }
+    @keyframes fx-fall { to { transform: translateY(var(--fall)); } }
     @keyframes fx-sway { from { translate: -18px 0; } to { translate: 18px 0; } }
 
     @media (prefers-reduced-motion: reduce) {
